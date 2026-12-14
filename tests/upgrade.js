@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import http from "node:http";
-for (const revision of ["9e290e8", "0665cdf", "40467c6"]) {
+for (const revision of ["9e290e8", "0665cdf", "40467c6", "741d577"]) {
   const root = await mkdtemp(join(tmpdir(), "mammal-upgrade-"));
   let server, browser;
   try {
@@ -21,6 +21,9 @@ for (const revision of ["9e290e8", "0665cdf", "40467c6"]) {
           [
             "index.html",
             "style.css",
+            "eras.css",
+            "discovery.css",
+            "intelligence.css",
             "sw.js",
             "icon.svg",
             "manifest.webmanifest",
@@ -91,6 +94,7 @@ for (const revision of ["9e290e8", "0665cdf", "40467c6"]) {
       "style.css",
       "eras.css",
       "discovery.css",
+      "intelligence.css",
       "sw.js",
     ])
       await cp(file, join(root, file));
@@ -105,13 +109,13 @@ for (const revision of ["9e290e8", "0665cdf", "40467c6"]) {
     await page.waitForFunction(
       () =>
         JSON.parse(localStorage.getItem("world-zero-mammal") || "null")
-          ?.version === 5,
+          ?.version === 6,
     );
     assert.equal(
       await page.evaluate(
         () => JSON.parse(localStorage.getItem("world-zero-mammal")).version,
       ),
-      5,
+      6,
     );
     assert.deepEqual(errors, []);
     await page.context().setOffline(true);
@@ -121,7 +125,7 @@ for (const revision of ["9e290e8", "0665cdf", "40467c6"]) {
     console.log(
       "Published " +
         revision +
-        " → v5 upgrade passed: cached modules, migrated progress and offline reboot.",
+        " → v6 upgrade passed: cached modules, migrated progress and offline reboot.",
     );
   } finally {
     await browser?.close();

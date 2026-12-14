@@ -121,7 +121,7 @@ Append a policy `{ id, introduced, name, icon, description, requires?, action }`
 
 ## Save contracts and migrations
 
-Current schema: **5**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
+Current schema: **6**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
 
 - Original array-based prototype saves map to stable building/research IDs.
 - Live version 2 saves preserve balances, production, research, decisions, awards, policy settings, challenge records and timestamps.
@@ -133,7 +133,7 @@ Current schema: **5**. Stable storage key: **`world-zero-mammal`**. Lookup order
 - Invalid/truncated/future saves block automatic writes and show recovery instructions. The stored data is preserved until the player confirms a valid import or a new civilisation; Settings can export the preserved raw file for recovery.
 - Imports are validated before confirmation and replacement. Exports use the same versioned JSON state. There is no cross-device account or server.
 
-Offline generation is bounded to eight hours, ignores backward clock elapsed time and updates the collection timestamp. It grants production/knowledge and advances explicitly funded scientific projects, without automatic spending, new project initiation, decision resolution or activity/challenge completion. Active challenge deadlines use wall time, preventing a reload from restarting a challenge for free.
+Offline generation is bounded to eight hours, ignores backward clock elapsed time and updates the collection timestamp. It grants production/knowledge and advances explicitly funded scientific projects, without ordinary automatic spending, unapproved project initiation, decision resolution or activity/challenge completion. Schema 6 permits explicitly budgeted AI programmes and standing mandates to execute offline. Active challenge deadlines use wall time, preventing a reload from restarting a challenge for free.
 
 ## Verification and release
 
@@ -178,3 +178,19 @@ To add a discovery, append a unique stable ID with `name`, `desc`, `cost`, `era`
 `discovery-ui.js` renders the programme, inspectable SVG tree, activity controls, wardrobe and chronicle. `eras.css` uses semantic palette variables across all five departments; `eras[].world.art` supplies matching terrain colours. `world.js` maps ownership/conditions into accessible scene targets; `chairman-art.js` supplies era outfits, personal investments and bounded environmental activity. Always provide a large-control infrastructure fallback alongside SVG targets. New palette elements must use semantic colours and retain readable disabled/focus states.
 
 Schema 5 adds validated scientific projects/priority/seen eras/migration Autonomy baseline, chairman investments/equipment, persistent activities and chronicle. Schema 4 receives neutral defaults without changing old balances or corporate records. Never silently rename IDs or infer a recovered timestamp. `npm run test:discovery` covers desktop and narrow browser flows; the Safari suite reuses those flows with touch input. `node scripts/simulate-discovery.js --write` produces the current comparison without overwriting the Commission 002 baseline.
+
+## Intelligence extension (Commission 004)
+
+`data/intelligence.js` supplies eight buildings, fourteen research projects, programme templates, authority/purpose definitions, achievements, Project Mammal and authored dialogue. `content.js` merges these into the existing registries without changing old IDs. A fifth era uses the `intelligence` condition, set only by explicit activation after the readiness checklist. Future eras and prestige remain disabled.
+
+`systems/planner.js` produces current-state task targets and quotes; it never spends. `systems/intelligence.js` manages authorisations, exact bounded budget ledgers, authority, compute scheduling, receipts, standing cycles and character memory. `systems/intelligence-state.js` defines neutral state, strict persistence validation and task reservations used by ordinary automation. `systems/simulation.js` is the engine's public tick/offline entry: it advances the unchanged production/research tick and processes authorised AI work on persisted one-second boundaries. Do not call ordinary automation or narrative decision handlers from this executor.
+
+A programme template identifies a stable ID, category, required discovery, department, base Compute and optional standing/one-off flags. Its planner branch creates bounded `build`, `research` or authored `integrate` tasks with absolute targets, coordination work and explicit costs. New templates need planner rules and tests for their valid objectives; descriptions alone are not executable instructions. Standing categories must disclose their purchase scope and use fixed total budgets and bounded cycles. Research objectives use existing laboratory authorisation/progress, not a parallel reward system.
+
+Ledger invariant for each resource: `funded + transferIn = remaining + spent + refunded + transferOut`. Budgets are whole units, capped at 10^15 per resource per programme. Money and Knowledge remain separate. Match every expenditure to a receipt; reject malformed IDs, types, authorities, scheduler phases, unsafe budgets and imbalanced ledgers. Recoverable funds stay on settled records if the wallet is capped. Do not prune those records. Only an actual delegated task counts towards programme/authority milestones; externally satisfied goals must not fabricate work.
+
+The Autonomy calculation accepts enabled AI controllers as alternatives to legacy policy toggles, preserving the old weights. Assistant/Director need matching approved work; Executive/Administrator coordinate departments. Pauses still apply, and credit never enables an ordinary spending policy or bypasses a budget.
+
+The AI character stores bounded aggregate observations, use counts for known authored lines and the last sixteen messages. Conditional dialogue uses existing story facts and purpose. There are no model/network calls. Keep observations independent rather than creating an affection/approval score. `intelligence-ui.js`, `intelligence-art.js` and `intelligence.css` render the character, programme review/controls, fifth-era campus and reduced-motion avatar. World replacements retain older infrastructure in the inspector index.
+
+Schema 5 gains neutral AI defaults; existing history/customisation/scientific state remains untouched. Schemas 1–4 continue through their existing migrations. `npm run test:intelligence` covers full flows; `INTELLIGENCE_SMOKE=1 INTELLIGENCE_WIDTH=390 npm run test:intelligence` selects a development viewport. The Safari suite reuses the new flow with touch input. `node scripts/simulate-intelligence.js --write` benchmarks only the changed management layer with its assumptions recorded.

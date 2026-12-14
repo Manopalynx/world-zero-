@@ -77,6 +77,12 @@ export function assertCatalog(c) {
       if (!has("challenges", r.challenge)) fail("challenge condition");
     } else if (
       ![
+        "intelligence",
+        "aiCompleted",
+        "aiSaturated",
+        "aiResumed",
+        "aiAuthority",
+        "planetary",
         "autonomy",
         "departmentCount",
         "residence",
@@ -130,6 +136,8 @@ export function assertCatalog(c) {
     checkBase(b);
     finite(b.cost, "building cost", true);
     finite(b.rate, "building rate");
+    if (b.compute !== undefined) finite(b.compute, "building Compute");
+    if (b.comfort !== undefined) finite(b.comfort, "building Comfort");
     if (b.knowledge !== undefined) finite(b.knowledge, "knowledge rate");
     if (b.growth !== undefined) finite(b.growth, "cost growth", true);
     if (
@@ -148,11 +156,19 @@ export function assertCatalog(c) {
       fail("prerequisite list");
     if (
       t.capacity !== undefined &&
-      (!Number.isInteger(t.capacity) || t.capacity < 0 || t.capacity > 6)
+      (!Number.isInteger(t.capacity) || t.capacity < 0 || t.capacity > 10)
     )
       fail("project capacity");
     for (const id of t.prerequisites || [])
       if (!has("research", id)) fail("cross-disciplinary prerequisite");
+    if (t.compute !== undefined) finite(t.compute, "research Compute");
+    if (
+      t.computeDiscount !== undefined &&
+      (!Number.isInteger(t.computeDiscount) ||
+        t.computeDiscount < 0 ||
+        t.computeDiscount > 8)
+    )
+      fail("Compute efficiency");
     if (t.project) finite(t.project.work, "project work", true);
     if (t.discipline && !c.disciplines.some((d) => d.id === t.discipline))
       fail("research discipline");
@@ -286,6 +302,25 @@ export function assertCatalog(c) {
       c.corporate.proposals.length
     )
       fail("proposal IDs");
+  }
+  if (
+    !c.intelligence ||
+    new Set(c.intelligence.programmes.map((t) => t.id)).size !==
+      c.intelligence.programmes.length
+  )
+    fail("intelligence registry");
+  for (const t of c.intelligence.programmes) {
+    if (
+      !safeId(t.id) ||
+      !["operations", "research", "commerce"].includes(t.department) ||
+      (t.requires && !has("research", t.requires))
+    )
+      fail("programme references");
+    finite(t.compute, "programme Compute", true);
+  }
+  for (const d of c.intelligence.dialogue) {
+    if (!safeId(d.id) || typeof d.text !== "string") fail("AI dialogue");
+    rule(d.when);
   }
   return c;
 }

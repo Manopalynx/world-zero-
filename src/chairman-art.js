@@ -11,19 +11,21 @@ export function outfit(s, era) {
             ? "#81915a"
             : era === 2
               ? "#56605a"
-              : era === 3
-                ? "#304f53"
+              : era >= 3
+                ? era === 4
+                  ? "#25486c"
+                  : "#304f53"
                 : "#a08b5f";
   const dress =
     era > 0 || robe !== "auto"
-      ? `<path d="M-22-23-9-17 0-24 9-17 22-23 25-4q-25 12-50 0Z" fill="${cloth}"/><path d="m-10-21 10 9 10-9" stroke="${era === 3 ? "#e4c77e" : "#d3c19a"}" stroke-width="3" fill="none"/>`
+      ? `<path d="M-22-23-9-17 0-24 9-17 22-23 25-4q-25 12-50 0Z" fill="${cloth}"/><path d="m-10-21 10 9 10-9" stroke="${era >= 3 ? (era === 4 ? "#88dfef" : "#e4c77e") : "#d3c19a"}" stroke-width="3" fill="none"/>`
       : "";
   const crown =
     era === 1
       ? `<path d="M-25-68q25-20 50 0" stroke="#69783f" stroke-width="4" fill="none"/>${[-20, -10, 0, 10, 20].map((x) => `<ellipse cx="${x}" cy="${-76 - Math.max(0, 6 - Math.abs(x) / 2)}" rx="5" ry="3" transform="rotate(${x / 2} ${x} -76)" fill="#b4bc69"/>`).join("")}`
       : era === 2
         ? '<path d="M-21-78q0-24 21-24t21 24Z" fill="#414b45"/><path d="M-30-78h60" stroke="#343e3a" stroke-width="6" stroke-linecap="round"/><path d="M-21-82h42" stroke="#af8951" stroke-width="4"/>'
-        : era === 3
+        : era >= 3
           ? '<path d="M-20-79-18-108 18-108 20-79Z" fill="#223a40"/><path d="M-20-85h40" stroke="#d3b46e" stroke-width="5"/><path d="M-30-78h60" stroke="#253c41" stroke-width="6" stroke-linecap="round"/>'
           : "";
   const accessory =
@@ -53,11 +55,11 @@ export function environmentActivity(s, era) {
   if (era >= 2 && s.owned.factory && s.owned.grid)
     art +=
       '<g class="industrial-lights" fill="#f1c77b"><circle cx="565" cy="319" r="3"/><circle cx="680" cy="278" r="3"/></g>';
-  if (era === 3 && s.owned.automated_factory && s.owned.communications)
+  if (era >= 3 && s.owned.automated_factory && s.owned.communications)
     art +=
       '<g class="world-delivery"><g transform="translate(471 319)"><path d="m-14-9 25 6 4 10-28-5Z" fill="#e1d7b9"/><path d="m-5-12 15 4 1 5-18-5Z" fill="#4d7777"/><circle cx="-7" cy="2" r="4" fill="#354f48"/><circle cx="10" cy="7" r="4" fill="#354f48"/></g></g>';
   if (
-    era === 3 &&
+    era >= 3 &&
     s.research.includes("materials_science") &&
     s.owned.research_lab
   )

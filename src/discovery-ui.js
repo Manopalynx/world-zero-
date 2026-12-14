@@ -122,7 +122,7 @@ export function researchView(s, filter = "all", showCompleted = false) {
     })
     .join(
       "",
-    )}</div>${s.research.includes("intelligent_systems") ? `<article class="card science-dossier"><span class="badge">INTELLIGENCE READINESS DOSSIER</span><h2>A foundation. Not a first mind.</h2><p>Advanced computing, information theory, machine learning and organisational research are complete. The creation of a genuinely intelligent machine remains a future executive commission. The Age of Intelligence is not unlocked.</p></article>` : ""}`;
+    )}</div>${s.research.includes("intelligent_systems") ? `<article class="card science-dossier"><span class="badge">INTELLIGENCE READINESS DOSSIER</span><h2>A foundation. Not a first mind.</h2><p>Advanced computing, information theory, machine learning and organisational research are complete. ${s.ai.active ? "Your intelligence is now online. Coordinate authorised programmes through the Intelligence Directorate." : "Review scientific, computational and organisational readiness in the Intelligence Directorate, then explicitly activate the first mind."}</p><button class="btn secondary" data-goto="directorate">Visit Intelligence Directorate</button><p>Interstellar Sovereignty and ascension remain disabled.</p></article>` : ""}`;
 }
 export function activitiesView(s) {
   const active = s.activities.active;

@@ -20,7 +20,7 @@ export function capacity(s, c) {
       0,
     );
   return Math.min(
-    6,
+    s.ai?.active ? 10 : 6,
     s.owned.research_lab +
       Math.max(0, s.corporate.departments.research.level - 1) +
       discovery +

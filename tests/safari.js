@@ -1,3 +1,4 @@
+import { intelligenceFlow } from "./intelligence-flow.js";
 import { discoveryFlow } from "./discovery-flow.js";
 import { corporateFlow } from "./corporate-flow.js";
 import { webkit, devices } from "@playwright/test";
@@ -102,6 +103,13 @@ try {
         page,
         "http://127.0.0.1:3000",
         "webkit-discovery-" + model.replaceAll(" ", "-"),
+      );
+    assert.deepEqual(errors, []);
+    if (!process.env.TEST_URL)
+      await intelligenceFlow(
+        page,
+        "http://127.0.0.1:3000",
+        "webkit-intelligence-" + model.replaceAll(" ", "-"),
       );
     assert.deepEqual(errors, []);
     await context.close();

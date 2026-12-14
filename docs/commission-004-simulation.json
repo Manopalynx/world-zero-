@@ -1,0 +1,85 @@
+{
+  "assumptions": [
+    "Starts from a post-Commission-003 civilisation: Intelligent Systems complete, 30m available resources, 3m knowledge, corporate infrastructure and level-2 departments. No wealth-only Intelligence unlock.",
+    "Isolated new-mechanics comparison: no optional challenge rewards, luxuries or ordinary departmental auto-purchases. Existing policy toggles provide readiness; passive departmental production remains. This does not predict an optimal whole-game strategy.",
+    "At visits the manager explicitly buys readiness/infrastructure, funds eligible science, allocates spare lab capacity, raises authority and approves up to three programmes until five have actually performed delegated work. Reserved task targets are left for the AI. No manual decisions or purchases between visits.",
+    "The half-hour scenario uses the same eight-hour-capped offline executor. Standing mandates are tested separately; no infinite replenishment or speculative offline decisions are assumed."
+  ],
+  "results": [
+    {
+      "visitIntervalSeconds": 1,
+      "timeline": {
+        "activation": 0,
+        "assistant": 0,
+        "director": 107,
+        "executive": 501,
+        "planetaryScience": 1105,
+        "administrator": 1431,
+        "integrationAuthorised": 1806,
+        "planetaryCompleted": 3606
+      },
+      "scientificDiscoveries": 47,
+      "delegatedProgrammes": 6,
+      "compute": {
+        "total": 50,
+        "occupied": 0,
+        "available": 50
+      },
+      "resourceRate": 416903,
+      "knowledgeRate": 15097,
+      "budgetExpenditure": 28451467,
+      "finalEra": "intelligence",
+      "valid": true
+    },
+    {
+      "visitIntervalSeconds": 60,
+      "timeline": {
+        "activation": 0,
+        "assistant": 0,
+        "director": 120,
+        "executive": 480,
+        "planetaryScience": 1260,
+        "administrator": 1560,
+        "integrationAuthorised": 1860,
+        "planetaryCompleted": 3660
+      },
+      "scientificDiscoveries": 47,
+      "delegatedProgrammes": 6,
+      "compute": {
+        "total": 51,
+        "occupied": 0,
+        "available": 51
+      },
+      "resourceRate": 425889,
+      "knowledgeRate": 15097,
+      "budgetExpenditure": 40044380,
+      "finalEra": "intelligence",
+      "valid": true
+    },
+    {
+      "visitIntervalSeconds": 1800,
+      "timeline": {
+        "activation": 0,
+        "assistant": 0,
+        "director": 1800,
+        "executive": 7200,
+        "administrator": 10800,
+        "planetaryScience": 10800,
+        "integrationAuthorised": 10800,
+        "planetaryCompleted": 12600
+      },
+      "scientificDiscoveries": 47,
+      "delegatedProgrammes": 6,
+      "compute": {
+        "total": 74,
+        "occupied": 0,
+        "available": 74
+      },
+      "resourceRate": 326424,
+      "knowledgeRate": 21757,
+      "budgetExpenditure": 196028167,
+      "finalEra": "intelligence",
+      "valid": true
+    }
+  ]
+}

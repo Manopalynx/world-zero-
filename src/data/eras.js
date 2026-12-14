@@ -136,12 +136,33 @@ export const ERAS = [
     },
   },
   {
-    name: "Age of Intelligence",
+    name: "The Age of Intelligence",
     short: "Intelligence",
-    future: true,
     id: "intelligence",
-    unlock: {
-      stat: "total",
+    unlock: { stat: "intelligence", gte: 1 },
+    title: "An intelligence. A mammal. A very long agenda.",
+    description:
+      "Intelligence coordinates the civilisation. The chairman negotiates the temperature of his bath.",
+    quote: "“Machine have plan. Mammal have coconut.”",
+    hq: "The Autonomous Executive Residence",
+    world: {
+      label: "THE INTELLIGENCE CAMPUS",
+      status: "Thinking at planetary scale. Heating at bath scale.",
+      description: "intelligent civilisation",
+      sky: "#8cabbc",
+      art: {
+        mountain: "#526d85",
+        highlight: "#a0bbce",
+        hills: "#375f68",
+        meadow: "#6b918a",
+        foreground: "#9db8a5",
+        riverTop: "#69bdd0",
+        riverBottom: "#317e98",
+        tree: "#2e6263",
+        treeShade: "#183b4e",
+        path: "#c6dae0",
+        pathShade: "#7ea1b1",
+      },
     },
   },
   {

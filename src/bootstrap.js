@@ -33,5 +33,5 @@ if ("serviceWorker" in navigator) {
 // Refresh the stylesheet through the active worker alongside the new engine.
 for (const stylesheet of document.querySelectorAll('link[rel="stylesheet"]'))
   stylesheet.href =
-    stylesheet.getAttribute("href").split("?")[0] + "?release=0.5.0";
+    stylesheet.getAttribute("href").split("?")[0] + "?release=0.6.0";
 await import("./app.js");

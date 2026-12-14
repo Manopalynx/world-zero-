@@ -1,3 +1,4 @@
+import { aiDefaults, validAI } from "../systems/intelligence-state.js";
 import { scientificDefaults } from "../systems/science.js";
 import { chairmanDefaults, activitiesDefaults } from "../systems/leisure.js";
 import { synchronise } from "../systems/history.js";
@@ -7,13 +8,14 @@ import {
   corporateDefaults,
   DEPARTMENT_IDS,
 } from "../systems/organisation.js";
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const SAVE_KEY = "world-zero-mammal";
 export const LEGACY_KEYS = ["world-zero-mammal-v2", "world-zero-mammal-v1"];
 export function fresh(c, now = Date.now()) {
   return {
     version: SAVE_VERSION,
     contentVersion: c.revision,
+    ai: aiDefaults(),
     scientific: scientificDefaults(),
     chairman: chairmanDefaults(),
     activities: activitiesDefaults(),
@@ -226,14 +228,14 @@ export function valid(s, c) {
       p.progress >= t.project.work ||
       !count(p.allocation) ||
       p.allocation < 1 ||
-      p.allocation > 6 ||
+      p.allocation > (s.ai?.active ? 10 : 6) ||
       typeof p.paused !== "boolean" ||
       !num(p.paid)
     )
       return false;
     if (!p.paused) allocation += p.allocation;
   }
-  if (allocation > 6) return false;
+  if (allocation > (s.ai?.active ? 10 : 6)) return false;
   if (
     !record(chairman) ||
     !list(
@@ -315,13 +317,14 @@ export function valid(s, c) {
     )
   )
     return false;
-  return true;
+  return validAI(s.ai, c, num, s.played);
 }
 export function normalise(s, c) {
   const n = fresh(c, s.last);
   for (const key of ["money", "total", "taps", "science", "played", "priority"])
     n[key] = s[key];
   Object.assign(n.owned, s.owned);
+  n.ai = structuredClone(s.ai);
   n.corporate = structuredClone(s.corporate);
   n.scientific = structuredClone(s.scientific);
   n.chairman = structuredClone(s.chairman);
@@ -415,19 +418,21 @@ export function decodeSave(input, c) {
     if (old?.version > SAVE_VERSION)
       return { ok: false, error: "This save comes from a newer game version." };
     const state =
-      old?.version === 4
-        ? migrateV4(old, c)
-        : old?.version === 3
-          ? migrateV3(old, c)
-          : old?.version === SAVE_VERSION
-            ? valid(old, c)
-              ? normalise(old, c)
-              : null
-            : old?.version === 2
-              ? migrateV2(old, c)
-              : old?.version === undefined
-                ? migrateV1(old, c)
-                : null;
+      old?.version === 5
+        ? migrateV5(old, c)
+        : old?.version === 4
+          ? migrateV4(old, c)
+          : old?.version === 3
+            ? migrateV3(old, c)
+            : old?.version === SAVE_VERSION
+              ? valid(old, c)
+                ? normalise(old, c)
+                : null
+              : old?.version === 2
+                ? migrateV2(old, c)
+                : old?.version === undefined
+                  ? migrateV1(old, c)
+                  : null;
     return state
       ? {
           ok: true,
@@ -466,5 +471,10 @@ export function migrateV4(old, c) {
     chronicle: [],
   };
   seedHistory(upgraded, c);
+  return migrateV5(upgraded, c);
+}
+
+export function migrateV5(old, c) {
+  const upgraded = { ...old, version: 6, ai: aiDefaults() };
   return valid(upgraded, c) ? normalise(upgraded, c) : null;
 }

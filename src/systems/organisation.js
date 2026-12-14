@@ -22,6 +22,24 @@ export function autonomy(
   c = { policies: POLICIES, research: RESEARCH, corporate: CORPORATE },
 ) {
   const org = s.corporate;
+  const delegated = (id) => {
+    if (!s.ai?.active || s.ai.authority < 1) return false;
+    if (s.ai.authority >= 3) return true;
+    return s.ai.programmes.some(
+      (p) =>
+        !["completed", "cancelled", "suspended"].includes(p.status) &&
+        s.ai.authority >= (p.kind === "task" ? 1 : 2) &&
+        p.tasks
+          .slice(p.index)
+          .some((t) =>
+            id === "build"
+              ? t.type === "build"
+              : id === "research"
+                ? t.type === "research"
+                : false,
+          ),
+    );
+  };
   let capable = 0,
     active = 0;
   for (const p of c.policies) {
@@ -29,7 +47,7 @@ export function autonomy(
     capable += 10;
     const dept = c.corporate?.departments.find((d) => d.policy === p.id);
     if (
-      s.policies[p.id] &&
+      (s.policies[p.id] || delegated(p.id)) &&
       (!dept ||
         !org?.departments[dept.id]?.level ||
         org.departments[dept.id].active)
@@ -40,7 +58,8 @@ export function autonomy(
     const r = org?.departments[d.id],
       points = (r?.level || 0) * 5;
     capable += points;
-    if (r?.active && s.policies[d.policy]) active += points;
+    if (r?.active && (s.policies[d.policy] || delegated(d.policy)))
+      active += points;
   }
   const discoveries = c.research
     .filter((t) => s.research.includes(t.id))

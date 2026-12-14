@@ -1,4 +1,13 @@
 import {
+  avatar,
+  programmeProgress,
+  aiWorld,
+  birthView,
+  activationView,
+  directorateView,
+  approvalView,
+} from "./intelligence-ui.js";
+import {
   researchView as programmeView,
   researchDetail,
   activitiesView,
@@ -20,6 +29,20 @@ import {
   LINES,
 } from "./content.js";
 import {
+  aiRequirements,
+  activateAI,
+  compute,
+  aiPlan,
+  aiAuthority,
+  aiRefresh,
+  aiApprove,
+  aiControl,
+  aiConfigure,
+  aiBudget,
+  aiDecide,
+  aiAssess,
+  aiChat,
+  planetaryRequirements,
   fresh,
   era,
   loyalty,
@@ -180,11 +203,12 @@ function checkAwards() {
 }
 function shell() {
   $("app").innerHTML =
-    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.5</span></div></div></aside><main class="content"><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Available resources</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.5.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
+    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.6</span></div></div></aside><main class="content"><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Available resources</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.6.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
   render();
   updateSave();
 }
 function render() {
+  aiRefresh(s);
   const e = era(s);
   applyEraTheme(e);
   const d = ERAS[e],
@@ -215,22 +239,26 @@ function progress() {
 }
 function worldView() {
   const e = era(s);
-  return `<div class="world-grid"><section class="world-col" aria-label="Your living settlement"><div class="active-frenzy" id="frenzy-banner" ${!s.activeChallenge ? "hidden" : ""}><strong>${CHALLENGES.find((x) => x.id === s.activeChallenge?.id)?.name || "Challenge"}</strong><span id="frenzy-status"></span></div><div class="card world-card"><div class="world-top"><span class="world-label">${ERAS[e].world.label}</span><span class="world-weather">${icon("sun")} Pleasantly unproductive</span></div><div id="world-art">${world(s)}</div><details class="infrastructure-index"><summary>Inspect your infrastructure</summary><div>${
-    BUILDINGS.filter((b) => s.owned[b.id] > 0)
-      .map(
-        (b) =>
-          `<button class="btn secondary" data-inspect-building="${b.id}">${icon(b.icon)} ${b.name}</button>`,
-      )
-      .join("") || `<p>No buildings yet. The mammal is considering a fire.</p>`
-  }<button class="btn secondary" data-goto="chairman">${icon("bath")} Chairman & comfort</button></div></details><div class="world-foot"><span><i class="dot"></i><strong>${ERAS[e].world.status}</strong></span><span>${icon("home")}<span id="building-count"></span> buildings</span><span>${icon("bath")} Bath: operational</span></div></div><button class="gather" id="gather" aria-label="Gather resources">${icon("head")}<strong>Gather resources</strong><small id="tap-power">+1 per click</small></button><p class="gather-note">Click. Get resources. Eventually, convince someone else to do it.</p><div class="below-grid"><div class="card chronicle-card"><span class="log-icon">${icon("story")}</span><div><div class="eyebrow">The mammal’s inner monologue</div><p>${ERAS[e].quote}</p></div><button class="text-btn" data-goto="story">Story ${icon("arrow")}</button></div>${progress()}</div></section><aside aria-label="Civilisation overview"><div class="card"><div class="card-heading"><h2>${icon("home")} Your civilisation</h2></div><div class="overview-body">${
-    BUILDINGS.filter((b) => s.owned[b.id])
-      .map(
-        (b) =>
-          `<p><strong>${b.name} ×${s.owned[b.id]}</strong><span>+${fmt(unitRate(s, b) * s.owned[b.id])} resources / sec${b.knowledge ? " · +" + fmt(b.knowledge * s.owned[b.id]) + " base knowledge / sec" : ""}</span></p>`,
-      )
-      .join("") ||
-    "<p>No buildings yet. Start with a controlled fire in Build.</p>"
-  }<button class="btn" data-goto="build">Open Build ${icon("arrow")}</button></div></div><div class="hq-card"><div class="eyebrow">${icon("home")} Your headquarters</div><strong>${ERAS[e].hq}</strong><p>Comfort level: improving. Ambition level: concerning.</p></div></aside></div>`;
+  return (
+    aiWorld(s) +
+    `<div class="world-grid"><section class="world-col" aria-label="Your living settlement"><div class="active-frenzy" id="frenzy-banner" ${!s.activeChallenge ? "hidden" : ""}><strong>${CHALLENGES.find((x) => x.id === s.activeChallenge?.id)?.name || "Challenge"}</strong><span id="frenzy-status"></span></div><div class="card world-card"><div class="world-top"><span class="world-label">${ERAS[e].world.label}</span><span class="world-weather">${icon("sun")} Pleasantly unproductive</span></div><div id="world-art">${world(s)}</div><details class="infrastructure-index"><summary>Inspect your infrastructure</summary><div>${
+      BUILDINGS.filter((b) => s.owned[b.id] > 0)
+        .map(
+          (b) =>
+            `<button class="btn secondary" data-inspect-building="${b.id}">${icon(b.icon)} ${b.name}</button>`,
+        )
+        .join("") ||
+      `<p>No buildings yet. The mammal is considering a fire.</p>`
+    }<button class="btn secondary" data-goto="chairman">${icon("bath")} Chairman & comfort</button></div></details><div class="world-foot"><span><i class="dot"></i><strong>${ERAS[e].world.status}</strong></span><span>${icon("home")}<span id="building-count"></span> buildings</span><span>${icon("bath")} Bath: operational</span></div></div><button class="gather" id="gather" aria-label="Gather resources">${icon("head")}<strong>Gather resources</strong><small id="tap-power">+1 per click</small></button><p class="gather-note">Click. Get resources. Eventually, convince someone else to do it.</p><div class="below-grid"><div class="card chronicle-card"><span class="log-icon">${icon("story")}</span><div><div class="eyebrow">The mammal’s inner monologue</div><p>${ERAS[e].quote}</p></div><button class="text-btn" data-goto="story">Story ${icon("arrow")}</button></div>${progress()}</div></section><aside aria-label="Civilisation overview"><div class="card"><div class="card-heading"><h2>${icon("home")} Your civilisation</h2></div><div class="overview-body">${
+      BUILDINGS.filter((b) => s.owned[b.id])
+        .map(
+          (b) =>
+            `<p><strong>${b.name} ×${s.owned[b.id]}</strong><span>+${fmt(unitRate(s, b) * s.owned[b.id])} resources / sec${b.knowledge ? " · +" + fmt(b.knowledge * s.owned[b.id]) + " base knowledge / sec" : ""}</span></p>`,
+        )
+        .join("") ||
+      "<p>No buildings yet. Start with a controlled fire in Build.</p>"
+    }<button class="btn" data-goto="build">Open Build ${icon("arrow")}</button></div></div><div class="hq-card"><div class="eyebrow">${icon("home")} Your headquarters</div><strong>${ERAS[e].hq}</strong><p>Comfort level: improving. Ambition level: concerning.</p></div></aside></div>`
+  );
 }
 function researchView() {
   return programmeView(s, researchFilter, showCompleted);
@@ -263,6 +291,7 @@ function empireView() {
     ascension: ascensionView,
     chairman: () => chairmanView(s),
     chronicle: () => chronicleView(s),
+    directorate: () => directorateView(s),
   };
   return `<div class="empire-tabs" role="group" aria-label="Empire departments">${[
     ["automation", s.owned.chalk_hq ? "Departments" : "Automation"],
@@ -271,6 +300,7 @@ function empireView() {
     ["proposals", "R&D proposals"],
     ["chairman", "The chairman"],
     ["chronicle", "Chronicle"],
+    ...(era(s) >= 3 ? [["directorate", "Intelligence Directorate"]] : []),
     ["ascension", "Ascension"],
   ]
     .map(
@@ -292,6 +322,25 @@ function proposalsView() {
   return `<form id="proposal-form" class="card proposal-form"><div class="field"><label for="proposal-type">Department</label><select id="proposal-type"><option>New building</option><option>Story event</option><option>Research & automation</option><option>General improvement</option><option>Bug report</option></select></div><div class="field"><label for="proposal-title">Give your proposal a name</label><input id="proposal-title" maxlength="100" placeholder="e.g. The interdimensional soup pipeline" required></div><div class="field"><label for="proposal-body">Convince the administration</label><textarea id="proposal-body" maxlength="6000" placeholder="What does it do? Why does the mammal need it? Is the bathtub involved?" required></textarea></div><button class="btn" type="submit">Prepare GitHub proposal ${icon("arrow")}</button><p class="form-note">Opens a prefilled GitHub Issue for you to review and submit. A GitHub account is required. Nothing is sent automatically. Accepted contributions can be credited in the game.</p></form>`;
 }
 function update() {
+  const processing = compute(s);
+  document
+    .querySelectorAll("[data-ai-compute]")
+    .forEach(
+      (el) =>
+        (el.textContent =
+          processing.occupied +
+          " occupied · " +
+          processing.available +
+          " available · " +
+          processing.total +
+          " total"),
+    );
+  document.querySelectorAll("[data-ai-progress]").forEach((el) => {
+    const p = s.ai.programmes.find(
+      (p) => p.id === Number(el.dataset.aiProgress),
+    );
+    if (p) el.style.width = programmeProgress(s, p) + "%";
+  });
   document.querySelectorAll("[data-cosmetic]").forEach((button) => {
     const item = CATALOG.cosmetics.find(
       (item) => item.id === button.dataset.cosmetic,
@@ -422,6 +471,25 @@ function update() {
     $("progress-note").textContent =
       "Later civilisation eras remain undiscovered";
   }
+  if ($("progress-note") && era(s) === 3)
+    $("progress-note").textContent =
+      "Intelligence requires science, readiness and your activation instruction";
+  if ($("progress-note") && era(s) === 4) {
+    const rows = planetaryRequirements(s),
+      count = rows.filter(([, ok]) => ok).length;
+    $("progress-title").textContent = s.ai.stats.planetary
+      ? "Planetary Automation complete"
+      : "The Planetary Automation Project";
+    $("progress-fill").style.width =
+      (s.ai.stats.planetary ? 100 : (100 * count) / rows.length) + "%";
+    $("progress-pct").textContent = s.ai.stats.planetary
+      ? "COMPLETE"
+      : count + " / " + rows.length;
+    $("progress-total").textContent =
+      "Scientific, computational and organisational readiness";
+    $("progress-note").textContent =
+      "Interstellar Sovereignty remains a future chapter";
+  }
   if ($("frenzy-banner")) {
     const active = s.activeChallenge;
     $("frenzy-banner").hidden = !active;
@@ -449,7 +517,7 @@ function update() {
   });
 }
 function go(id) {
-  if (["chronicle", "chairman"].includes(id)) {
+  if (["chronicle", "chairman", "directorate"].includes(id)) {
     empirePanel = id;
     id = "empire";
   }
@@ -510,7 +578,7 @@ function help() {
   if ($("dialog").open) $("dialog").close();
   openDialog(
     "A guide to doing less",
-    `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">6. Research branches across five disciplines. Establish a laboratory and R&D department to fund timed projects, assign capacity and choose a programme focus. Only projects you fund can progress offline; the programme never starts another project for you.</p><p class="dialog-copy">7. Inspect buildings in the world, visit the chairman for personal comforts, or open Story for voluntary puzzles and your exportable civilisation chronicle.</p><p class="dialog-copy">This release includes four eras, including Chalk Industries. Intelligence, cosmic and prestige chapters remain planned.</p>`,
+    `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">6. Research branches across five disciplines. Establish a laboratory and R&D department to fund timed projects, assign capacity and choose a programme focus. Only projects you fund can progress offline; the programme never starts another project for you.</p><p class="dialog-copy">7. Inspect buildings in the world, visit the chairman for personal comforts, or open Story for voluntary puzzles and your exportable civilisation chronicle.</p><p class="dialog-copy">This release includes five eras. Intelligence requires scientific and organisational readiness plus explicit activation. Approved AI programmes may execute offline, within reserved budgets and the eight-hour cap. Interstellar and ascension remain disabled.</p>`,
   );
 }
 let pendingImport = null;
@@ -533,6 +601,126 @@ document.addEventListener("click", (event) => {
   }
   const b = event.target.closest("button");
   if (!b || b.disabled) return;
+  if (b.hasAttribute("data-ai-birth")) {
+    openDialog("The birth of intelligence", birthView(s));
+    return;
+  }
+  if (b.dataset.aiActivate) {
+    if (activateAI(s, $("ai-name")?.value, b.dataset.aiActivate)) {
+      $("dialog").close();
+      save();
+      render();
+      openDialog("The first conversation", activationView(s));
+    } else toast("Scientific and organisational readiness is still required.");
+    return;
+  }
+  if (b.dataset.aiReview) {
+    openDialog(
+      "Review a strategic instruction",
+      approvalView(s, b.dataset.aiReview),
+    );
+    return;
+  }
+  if (b.dataset.aiAuthorise) {
+    const p = aiApprove(s, b.dataset.aiAuthorise, {
+      money: Number($("ai-money-budget").value),
+      science: Number($("ai-science-budget").value),
+      standing: !!$("ai-standing")?.checked,
+      cycles: Number($("ai-cycles")?.value || 1),
+      shareBudget: !!$("ai-share-budget")?.checked,
+    });
+    if (p) {
+      $("dialog").close();
+      save();
+      render();
+      toast(
+        "Instructions approved. Budgets reserved; work will be reported honestly.",
+      );
+    } else
+      toast(
+        "Check authority, free funds after reserves and the programme requirements.",
+      );
+    return;
+  }
+  if (b.dataset.aiDecision) {
+    aiDecide(s, b.dataset.aiTemplate, b.dataset.aiDecision);
+    save();
+    render();
+    return;
+  }
+  if (b.hasAttribute("data-ai-review-dismissed")) {
+    for (const id of Object.keys(s.ai.decisions)) aiDecide(s, id, "review");
+    save();
+    render();
+    return;
+  }
+  if (b.hasAttribute("data-ai-chat")) {
+    aiChat(s);
+    save();
+    render();
+    return;
+  }
+  if (b.hasAttribute("data-ai-rename")) {
+    openDialog(
+      "Rename your intelligence",
+      `<label class="ai-field">Name<input id="ai-new-name" maxlength="24" value="${escapeText(s.ai.name)}"></label><button class="btn" data-ai-save-name>Save name</button>`,
+    );
+    return;
+  }
+  if (b.hasAttribute("data-ai-save-name")) {
+    s.ai.name =
+      $("ai-new-name")
+        .value.normalize("NFC")
+        .replace(/[\u0000-\u001f\u007f]/g, "")
+        .trim()
+        .slice(0, 24) || "Mara";
+    save();
+    $("dialog").close();
+    render();
+    return;
+  }
+  if (b.dataset.aiControl) {
+    aiControl(s, Number(b.dataset.aiId), b.dataset.aiControl);
+    save();
+    render();
+    return;
+  }
+  if (b.dataset.aiCancel) {
+    openDialog(
+      "Cancel this authorisation?",
+      `<p class="dialog-copy">Completed purchases remain yours. Unspent reserved funds will be returned, or remain recoverable if your wallet is full. Already funded laboratory projects continue under R&D; pause them in Research if desired.</p><button class="btn" data-ai-confirm-cancel="${Number(b.dataset.aiCancel)}">Cancel & recover unspent funds</button><button class="btn secondary" data-action="close-dialog">Keep programme</button>`,
+    );
+    return;
+  }
+  if (b.dataset.aiConfirmCancel) {
+    aiControl(s, Number(b.dataset.aiConfirmCancel), "cancel");
+    save();
+    $("dialog").close();
+    render();
+    return;
+  }
+  if (b.dataset.aiBudget) {
+    openDialog(
+      "Add an explicit budget allocation",
+      `<div class="ai-budget-fields"><label class="ai-field">Additional resources<input id="ai-add-money" type="number" min="0" value="0"></label><label class="ai-field">Additional knowledge<input id="ai-add-science" type="number" min="0" value="0"></label></div><p class="form-note">Only this allocation is added. Existing reserves remain protected.</p><button class="btn" data-ai-confirm-budget="${Number(b.dataset.aiBudget)}">Reserve additional funds</button>`,
+    );
+    return;
+  }
+  if (b.dataset.aiConfirmBudget) {
+    if (
+      aiBudget(
+        s,
+        Number(b.dataset.aiConfirmBudget),
+        Number($("ai-add-money").value),
+        Number($("ai-add-science").value),
+      )
+    ) {
+      save();
+      $("dialog").close();
+      render();
+    } else toast("The allocation would exceed available funds or reserves.");
+    return;
+  }
   if (b.dataset.inspectBuilding) {
     inspectBuilding(b.dataset.inspectBuilding);
     return;
@@ -760,6 +948,26 @@ document.addEventListener("click", (event) => {
   }
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "ai-standing" && $("ai-share-budget")) {
+    $("ai-share-budget").disabled = event.target.checked;
+    if (event.target.checked) $("ai-share-budget").checked = false;
+    return;
+  }
+  if (event.target.id === "ai-authority") {
+    aiAuthority(s, Number(event.target.value));
+    save();
+    render();
+    return;
+  }
+  if (event.target.dataset.aiPriority) {
+    aiConfigure(
+      s,
+      Number(event.target.dataset.aiPriority),
+      Number(event.target.value),
+    );
+    save();
+    return;
+  }
   if (event.target.id === "science-priority") {
     s.scientific.priority = event.target.value;
     save();
@@ -816,16 +1024,37 @@ document.addEventListener("submit", (event) => {
   url.searchParams.set("title", `[${type}] ${title}`);
   url.searchParams.set(
     "body",
-    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.5.0`,
+    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.6.0`,
   );
   window.open(url.href, "_blank", "noopener");
 });
+function aiStamp() {
+  return JSON.stringify([
+    s.ai.active,
+    s.ai.unlocked,
+    s.ai.stats.planetary,
+    s.ai.initiative,
+    s.ai.messages.at(-1)?.text,
+    s.ai.programmes.map((p) => [
+      p.id,
+      p.status,
+      p.index,
+      p.cycles,
+      p.remaining,
+      p.blocker,
+      p.receipts.length,
+    ]),
+  ]);
+}
 let observedEra = era(s),
   storyUnlocked = pendingEvents(s).length > 0;
 setInterval(() => {
   if (document.hidden) return;
   const now = Date.now();
   const elapsedSeconds = (now - lastTick) / 1000;
+  const aiBefore = aiStamp(),
+    ownedBefore = JSON.stringify(s.owned),
+    projectsBefore = Object.keys(s.scientific.projects).join();
   const scienceResult = tick(s, elapsedSeconds);
   if (scienceResult.completed.length) {
     toast(
@@ -857,6 +1086,7 @@ setInterval(() => {
       events: JSON.stringify(s.events),
     };
     automate(s);
+    aiAssess(s);
     // Update only screens whose content changed; keep forms and open selects intact.
     changed =
       (["world", "build"].includes(view) &&
@@ -879,6 +1109,17 @@ setInterval(() => {
     if (storyUnlocked) toast("A decision awaits in Story.");
     if (view === "story") changed = true;
   }
+  if (
+    (aiBefore !== aiStamp() &&
+      ((view === "empire" &&
+        ["directorate", "chronicle", "chairman"].includes(empirePanel)) ||
+        view === "world")) ||
+    (ownedBefore !== JSON.stringify(s.owned) &&
+      ["world", "build"].includes(view)) ||
+    (projectsBefore !== Object.keys(s.scientific.projects).join() &&
+      view === "research")
+  )
+    render();
   syncChronicle(s);
   maybeEraTransition();
   const newAwards = awards(s);
@@ -905,7 +1146,10 @@ document.addEventListener("visibilitychange", () => {
     lastTick = now;
     expireChallenge(s, now);
     if (report.seconds >= 60 && !store.blocked)
-      openDialog("Your executive briefing", briefingView(briefing(s, report)));
+      openDialog(
+        "Your executive briefing",
+        briefingView(briefing(s, report), s.ai.name),
+      );
     render();
     save();
     return;
@@ -922,7 +1166,10 @@ shell();
 if (!loaded.blocked) save();
 if (initialMessage) toast(initialMessage);
 if (away.seconds >= 60 && !loaded.blocked)
-  openDialog("Your executive briefing", briefingView(briefing(s, away)));
+  openDialog(
+    "Your executive briefing",
+    briefingView(briefing(s, away), s.ai.name),
+  );
 
 function replaceSave() {
   try {
@@ -975,16 +1222,24 @@ function downloadText(text, name) {
 function inspectBuilding(id) {
   const b = BUILDINGS.find((b) => b.id === id);
   if (!b || !s.owned[id]) return;
+  if (id === "intelligence_directorate") {
+    go("directorate");
+    return;
+  }
+  if (id === "autonomous_residence") {
+    go("chairman");
+    return;
+  }
   openDialog(
     b.name,
-    `<p class="dialog-copy">${b.desc}</p>${["farm", "forager"].includes(id) && s.research.includes("botany") ? `<div class="field-notes"><h3>Botanical field notes</h3><p class="dialog-copy">${s.owned.farm || 0} cultivated plots · ${s.research.includes("irrigation") ? "Irrigation channels established." : "Irrigation remains an open scientific question."} ${s.research.includes("crop_rotation") ? "Crop rotation is in use." : "Crop rotation has not yet been discovered."}</p><button class="btn secondary" data-inspect-goto="research" data-inspect-discipline="biology">Review biology programme</button></div>` : ""}<p class="dialog-copy">Owned: ${s.owned[id]} · Current resource output: ${fmt(unitRate(s, b) * s.owned[id])} / sec${b.knowledge ? " · " + fmt(b.knowledge * s.owned[id]) + " base knowledge / sec" : ""}</p>${id === "research_lab" || id === "robotics_lab" ? `<p class="dialog-copy">Laboratory capacity: ${assigned(s)} / ${capacity(s)} assigned.</p><button class="btn" data-inspect-goto="research">Inspect scientific programme</button>` : id === "chalk_hq" ? '<button class="btn" data-inspect-goto="automation">Open departmental management</button>' : `<button class="btn" data-inspect-goto="build">Inspect construction</button>`}`,
+    `<p class="dialog-copy">${b.desc}</p>${["farm", "forager"].includes(id) && s.research.includes("botany") ? `<div class="field-notes"><h3>Botanical field notes</h3><p class="dialog-copy">${s.owned.farm || 0} cultivated plots · ${s.research.includes("irrigation") ? "Irrigation channels established." : "Irrigation remains an open scientific question."} ${s.research.includes("crop_rotation") ? "Crop rotation is in use." : "Crop rotation has not yet been discovered."}</p><button class="btn secondary" data-inspect-goto="research" data-inspect-discipline="biology">Review biology programme</button></div>` : ""}<p class="dialog-copy">Owned: ${s.owned[id]} · Current resource output: ${fmt(unitRate(s, b) * s.owned[id])} / sec${b.knowledge ? " · " + fmt(b.knowledge * s.owned[id]) + " base knowledge / sec" : ""}</p>${["research_lab", "robotics_lab", "quantum_lab", "biological_institute"].includes(id) ? `<p class="dialog-copy">Laboratory capacity: ${assigned(s)} / ${capacity(s)} assigned.</p><button class="btn" data-inspect-goto="research">Inspect scientific programme</button>` : id === "chalk_hq" ? '<button class="btn" data-inspect-goto="automation">Open departmental management</button>' : `<button class="btn" data-inspect-goto="build">Inspect construction</button>`}`,
   );
 }
 function applyEraTheme(index) {
   const id = ERAS[index].id;
   if (document.body.dataset.era === id) return;
   document.body.dataset.era = id;
-  const colour = ["#263d2b", "#35472c", "#343d3e", "#101f26"][index];
+  const colour = ["#263d2b", "#35472c", "#343d3e", "#101f26", "#0b1730"][index];
   document.querySelector('meta[name="theme-color"]').content = colour;
 }
 function maybeEraTransition() {
