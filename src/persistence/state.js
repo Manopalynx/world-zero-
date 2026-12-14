@@ -1,10 +1,12 @@
-export const SAVE_VERSION = 3;
+import { corporateDefaults, DEPARTMENT_IDS } from "../systems/organisation.js";
+export const SAVE_VERSION = 4;
 export const SAVE_KEY = "world-zero-mammal";
 export const LEGACY_KEYS = ["world-zero-mammal-v2", "world-zero-mammal-v1"];
 export function fresh(c, now = Date.now()) {
   return {
     version: SAVE_VERSION,
     contentVersion: c.revision,
+    corporate: corporateDefaults(),
     money: 0,
     total: 0,
     taps: 0,
@@ -133,6 +135,58 @@ export function valid(s, c) {
     )
   )
     return false;
+  const org = s.corporate;
+  if (
+    !record(org) ||
+    !record(org.departments) ||
+    Object.keys(org.departments).length !== 3 ||
+    DEPARTMENT_IDS.some(
+      (id) =>
+        !record(org.departments[id]) ||
+        !count(org.departments[id].level) ||
+        org.departments[id].level > 3 ||
+        typeof org.departments[id].active !== "boolean",
+    ) ||
+    ![
+      org.reserve,
+      org.scienceReserve,
+      org.officeSeconds,
+      org.nextProposalAt,
+    ].every((x) => num(x)) ||
+    !count(org.residence) ||
+    org.residence > 2 ||
+    !["catalog", "cheapest", "corporate"].includes(org.researchPriority) ||
+    !(
+      org.buildTarget === "balanced" ||
+      ids("buildings").includes(org.buildTarget)
+    ) ||
+    !record(org.proposals)
+  )
+    return false;
+  if (
+    Object.entries(org.proposals).some(
+      ([id, r]) =>
+        !c.corporate?.proposals.some((p) => p.id === id) ||
+        !record(r) ||
+        !["pending", "deferred", "approved", "declined", "withdrawn"].includes(
+          r.status,
+        ) ||
+        !num(r.until),
+    )
+  )
+    return false;
+  if (
+    Object.values(org.proposals).filter((p) => p.status === "pending").length >
+    1
+  )
+    return false;
+  for (const group of new Set(c.corporate?.proposals.map((p) => p.group) || []))
+    if (
+      c.corporate.proposals.filter(
+        (p) => p.group === group && org.proposals[p.id]?.status === "approved",
+      ).length > 1
+    )
+      return false;
   return true;
 }
 export function normalise(s, c) {
@@ -140,6 +194,7 @@ export function normalise(s, c) {
   for (const key of ["money", "total", "taps", "science", "played", "priority"])
     n[key] = s[key];
   Object.assign(n.owned, s.owned);
+  n.corporate = structuredClone(s.corporate);
   n.research = [...s.research];
   n.events = { ...s.events };
   n.awards = [...s.awards];
@@ -226,15 +281,17 @@ export function decodeSave(input, c) {
     if (old?.version > SAVE_VERSION)
       return { ok: false, error: "This save comes from a newer game version." };
     const state =
-      old?.version === SAVE_VERSION
-        ? valid(old, c)
-          ? normalise(old, c)
-          : null
-        : old?.version === 2
-          ? migrateV2(old, c)
-          : old?.version === undefined
-            ? migrateV1(old, c)
-            : null;
+      old?.version === 3
+        ? migrateV3(old, c)
+        : old?.version === SAVE_VERSION
+          ? valid(old, c)
+            ? normalise(old, c)
+            : null
+          : old?.version === 2
+            ? migrateV2(old, c)
+            : old?.version === undefined
+              ? migrateV1(old, c)
+              : null;
     return state
       ? {
           ok: true,
@@ -249,4 +306,9 @@ export function decodeSave(input, c) {
   } catch {
     return { ok: false, error: "The save file is not valid JSON." };
   }
+}
+
+export function migrateV3(old, c) {
+  const upgraded = { ...old, version: 4, corporate: corporateDefaults() };
+  return valid(upgraded, c) ? normalise(upgraded, c) : null;
 }

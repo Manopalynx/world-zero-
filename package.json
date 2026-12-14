@@ -1,6 +1,6 @@
 {
   "name": "mammal-clicker",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
     "test:browser": "node tests/browser.js",
     "check": "node scripts/check.js",
     "test:safari": "node tests/safari.js",
-    "test:upgrade": "node tests/upgrade.js"
+    "test:upgrade": "node tests/upgrade.js",
+    "simulate": "node scripts/simulate.js",
+    "test:corporate": "node tests/corporate-browser.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2"

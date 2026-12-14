@@ -1,3 +1,4 @@
+import { campusBuilding, network, residence } from "./corporate-art.js";
 import { eraIndex } from "./systems/progression.js";
 import { meets } from "./systems/rules.js";
 import { CATALOG } from "./content.js";
@@ -13,6 +14,13 @@ const factory = (x, y) =>
   `<g transform="translate(${x} ${y})"><ellipse cy="10" rx="65" ry="15" fill="#33462b" opacity=".15"/><path d="M-50-47v55L4 29 54 8v-55Z" fill="#ad8063"/><path d="M4-24v53L54 8v-55Z" fill="#866d58"/><path d="m-50-47 50-21 54 21L4-24Z" fill="#667769"/><path d="M22-55v-61l14-5 13 5v60l-13 7Z" fill="#847e68"/><path d="m22-116 14 5 13-5-13-5Z" fill="#4a574c"/><g class="smoke" fill="#dde0d5" opacity=".65"><circle cx="37" cy="-137" r="12"/><circle cx="43" cy="-164" r="17"/><circle cx="34" cy="-195" r="22"/></g>${[-35, -15].map((x) => `<path d="M${x}-27v17l12 5v-17Z" fill="#edcf8e"/>`).join("")}<path d="M17-12v14l12-5v-14Zm20-8v14l12-5v-14Z" fill="#dec587"/><path d="M-25 18V-1l17 7v20" fill="#555b49"/></g>`;
 
 const SPRITES = {
+  campusRoad: (x, y) =>
+    `<g transform="translate(${x} ${y})"><path d="M165 319 257 282 385 295 569 314 628 356" stroke="#98a78b" stroke-width="16" fill="none"/><path d="M165 319 257 282 385 295 569 314 628 356" stroke="#c0c8ac" stroke-width="11" fill="none"/><path d="M165 319 257 282 385 295 569 314 628 356" stroke="#eee6c3" stroke-width="1.5" stroke-dasharray="6 9" fill="none"/></g>`,
+  headquarters: (x, y) => campusBuilding("headquarters", x, y),
+  laboratory: (x, y) => campusBuilding("laboratory", x, y),
+  advancedFactory: (x, y) => campusBuilding("advancedFactory", x, y),
+  robotics: (x, y) => campusBuilding("robotics", x, y),
+  network,
   fire,
   field,
   factory,
@@ -41,7 +49,9 @@ export function visualInstances(s, c = CATALOG) {
     .filter((v) => meets(s, v.when))
     .concat(
       c.buildings.flatMap((b) =>
-        (b.visuals || []).filter((v) => (s.owned[b.id] || 0) >= (v.at || 1)),
+        (b.visuals || []).filter(
+          (v) => (s.owned[b.id] || 0) >= (v.at || 1) && meets(s, v.when),
+        ),
       ),
     );
 }
@@ -72,6 +82,7 @@ ${[
   .map((t) => tree(...t))
   .join("")}
 ${visualInstances(s, c).map(renderVisual).join("")}
+${s.corporate?.residence ? residence(s.corporate.residence) : ""}
 <g transform="translate(432 366)"><ellipse cy="38" rx="68" ry="15" fill="#4b6343" opacity=".15"/><path d="M-48 3v27m89-27v27" stroke="#777c64" stroke-width="9" stroke-linecap="round"/><path d="M-64-9q0 42 58 47T61-9Z" fill="#d7d6b6"/><path d="M-4-9v47q57-2 65-47" fill="#b6bea0"/><ellipse cy="-9" rx="65" ry="21" fill="#e9e4c6"/><ellipse cy="-9" rx="55" ry="14" fill="#a2c5ae"/>
 <g class="mammal"><ellipse cy="-23" rx="29" ry="24" fill="#85775a"/><circle cx="-20" cy="-68" r="10" fill="#74674f"/><circle cx="20" cy="-68" r="10" fill="#74674f"/><circle cx="-20" cy="-68" r="5" fill="#b39e76"/><circle cx="20" cy="-68" r="5" fill="#b39e76"/><path d="M-28-49q0-29 28-29t28 29v12q0 22-28 22t-28-22Z" fill="#8c7049"/><path d="M0-78q28 0 28 29v12q0 22-28 22Z" fill="#765d3c"/><ellipse cy="-38" rx="17" ry="12" fill="#c2ad83"/><path d="m-12-52 5 1m14 0 5-1" stroke="#343e2e" stroke-width="3" stroke-linecap="round"/><path d="m-4-40 4 5 4-5Z" fill="#3f4432"/><path d="M0-35v4m-5 0q5 4 10 0" stroke="#544d37" stroke-width="1.5" fill="none"/><path d="m-23-17-22 4m66-4 22 3" stroke="#8c7049" stroke-width="11" stroke-linecap="round"/></g>
 <g fill="#e5edce"><circle cx="-33" cy="-7" r="9"/><circle cx="-21" cy="-5" r="7"/><circle cx="29" cy="-5" r="8"/><circle cx="39" cy="-9" r="10"/></g><path d="M-18-93q-8-11 0-22m18 17q-7-12 0-23m18 29q-7-12 0-22" stroke="#f4f1da" stroke-width="3" stroke-linecap="round" opacity=".7" class="steam" fill="none"/></g>

@@ -1,3 +1,4 @@
+import { CORPORATE } from "./data/corporate.js";
 import { ERAS } from "./data/eras.js";
 import { BUILDINGS } from "./data/buildings.js";
 import { RESEARCH } from "./data/research.js";
@@ -13,6 +14,7 @@ import {
   WORLD,
 } from "./data/config.js";
 export {
+  CORPORATE,
   ERAS,
   BUILDINGS,
   RESEARCH,
@@ -27,7 +29,7 @@ export {
   WORLD,
 };
 export const CATALOG = {
-  revision: 1,
+  revision: 2,
   eras: ERAS,
   buildings: BUILDINGS,
   research: RESEARCH,
@@ -38,5 +40,6 @@ export const CATALOG = {
   priorities: PRIORITIES,
   prestige: PRESTIGE,
   economy: ECONOMY,
+  corporate: CORPORATE,
   world: WORLD,
 };

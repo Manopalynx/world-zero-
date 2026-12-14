@@ -1984,3 +1984,342 @@ dialog::backdrop {
     flex: 1 0 40%;
   }
 }
+/* Corporate administration retains the forest, parchment and copper palette. */
+.autonomy-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 20px;
+  background: #d1ddbf;
+  border: 1px solid #a9bc92;
+  border-radius: 7px;
+  margin: -5px 0 24px;
+  color: #385337;
+  font-size: 11px;
+}
+.autonomy-strip strong {
+  font:
+    700 23px Manrope,
+    sans-serif;
+  white-space: nowrap;
+}
+.autonomy-strip strong span {
+  font:
+    600 11px "DM Sans",
+    sans-serif;
+  margin-left: 6px;
+}
+.corporate-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 25px;
+  background: #234d3c;
+  border: 1px solid #426e50;
+  border-radius: 9px;
+  color: #f4ebd0;
+}
+.corporate-lead h2 {
+  font-size: 27px;
+  max-width: 480px;
+}
+.corporate-lead p {
+  font-size: 11px;
+  color: #d1dfbd;
+  margin-bottom: 0;
+}
+.corporate-lead .eyebrow {
+  color: #d4bb7b;
+}
+.autonomy-dial {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 7px;
+  padding: 18px;
+  border: 1px solid #6d8c62;
+  border-radius: 8px;
+  background: #315b42;
+}
+.autonomy-dial strong {
+  font:
+    700 38px Manrope,
+    sans-serif;
+  color: #f1d18d;
+}
+.autonomy-dial span {
+  font-size: 11px;
+}
+.autonomy-dial small {
+  font-size: 10px;
+  color: #cfddbb;
+}
+.department-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 24px 0;
+}
+.department-card {
+  padding: 22px 18px;
+}
+.department-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.department-heading > .icon {
+  color: #8b7137;
+}
+.department-heading h3 {
+  font-size: 13px;
+}
+.department-heading small {
+  display: block;
+  font-size: 9px;
+  color: #687553;
+  margin-top: 5px;
+}
+.department-heading .text-btn {
+  margin-left: auto;
+  font-size: 10px;
+}
+.department-card > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.department-card ol {
+  padding-left: 18px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #6c775d;
+  min-height: 108px;
+}
+.department-card li {
+  padding-bottom: 8px;
+}
+.department-card li.complete {
+  color: #305632;
+}
+.department-card > .btn {
+  width: 100%;
+  font-size: 10px;
+}
+.department-card .toggle-row {
+  padding: 16px 0 0;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+}
+.department-card .toggle-row > .icon {
+  display: none;
+}
+.department-card .toggle-text strong {
+  font-size: 11px;
+}
+.department-card .toggle-text p {
+  font-size: 10px;
+}
+.budget-card {
+  padding: 24px;
+  margin: 20px 0;
+  display: flex;
+  gap: 18px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.budget-card > div:first-child {
+  flex: 1 1 220px;
+}
+.budget-card h3 {
+  font-size: 13px;
+}
+.budget-card p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 0;
+  max-width: 420px;
+}
+.budget-card label {
+  display: grid;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.budget-card input,
+.budget-card select {
+  border: 1px solid #aebd9b;
+  background: #f5f6e9;
+  border-radius: 5px;
+  color: var(--ink);
+  padding: 10px;
+  width: 100%;
+  font-size: 16px;
+  min-height: 42px;
+}
+.budget-card small {
+  font-size: 10px;
+  line-height: 1.7;
+}
+.budget-card .policy-select {
+  padding: 0;
+  width: 100%;
+}
+.executive-residence {
+  padding: 25px;
+  background: #e6dec7;
+  margin-top: 20px;
+}
+.executive-residence p {
+  font-size: 12px;
+  color: #5e664c;
+}
+.proposal-investment {
+  padding: 26px;
+  margin: 16px 0;
+}
+.proposal-investment h2 {
+  font-size: 25px;
+}
+.proposal-investment > p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.proposal-tradeoff {
+  border-left: 3px solid #ae7041;
+  padding: 7px 13px;
+  background: #f0e8d5;
+}
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+.briefing-totals {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+.briefing-totals strong {
+  flex: 1;
+  background: #e3e8d2;
+  padding: 16px;
+  border-radius: 6px;
+  font:
+    600 25px Manrope,
+    sans-serif;
+}
+.briefing-totals small {
+  display: block;
+  font:
+    11px "DM Sans",
+    sans-serif;
+  color: #54634b;
+  margin-top: 6px;
+}
+.briefing-list {
+  padding-left: 20px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.network-signal {
+  animation: steam 4s ease-in-out infinite;
+}
+.campus-light {
+  animation: flicker 3s ease-in-out infinite;
+}
+.campus-conveyor {
+  animation: steam 5s ease-in-out infinite;
+}
+@media (max-width: 1200px) {
+  .department-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .department-card ol {
+    min-height: 0;
+  }
+  .department-card > .btn {
+    width: auto;
+  }
+}
+@media (max-width: 680px) {
+  .autonomy-strip {
+    padding: 13px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    font-size: 10px;
+    gap: 8px;
+  }
+  .autonomy-strip > .text-btn {
+    margin-left: auto;
+  }
+  .corporate-lead {
+    display: block;
+    padding: 21px;
+  }
+  .corporate-lead h2 {
+    font-size: 25px;
+  }
+  .autonomy-dial {
+    margin-top: 19px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    text-align: left;
+    column-gap: 15px;
+  }
+  .autonomy-dial strong {
+    grid-row: span 2;
+  }
+  .budget-card {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .budget-card > div:first-child {
+    flex: auto;
+  }
+  .budget-card .policy-select {
+    display: flex;
+  }
+  .department-card {
+    padding: 21px;
+  }
+  .proposal-investment {
+    padding: 22px;
+  }
+  .proposal-investment .btn {
+    flex: 1 1 40%;
+  }
+  .executive-residence {
+    padding: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-signal,
+  .campus-light,
+  .campus-conveyor {
+    animation: none !important;
+  }
+}
+
+.budget-card .policy-select label {
+  flex: 0 0 auto;
+  display: block;
+}
+@media (max-width: 680px) {
+  .budget-card .policy-select {
+    align-items: stretch;
+    gap: 12px;
+  }
+  .budget-card .policy-select select {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+}

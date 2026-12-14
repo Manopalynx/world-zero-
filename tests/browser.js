@@ -118,7 +118,10 @@ try {
   );
   await navigate("story");
   await page.locator('[data-choice="share"]').click();
-  assert.match(await page.locator(".story-card").innerText(), /70 \/ 100/);
+  assert.match(
+    await page.locator('[data-story="soup"]').innerText(),
+    /70 \/ 100/,
+  );
   await navigate("achievements");
   assert.ok((await page.locator(".achievement:not(.unearned)").count()) > 3);
   await page.locator('[data-action="settings"]').first().click();
