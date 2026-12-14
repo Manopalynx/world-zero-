@@ -30,6 +30,17 @@ The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, d
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
+## Commission 004 · v0.6.0
+
+The fifth era introduces a named local intelligence, strategic programmes with reserved budgets, reversible authority, reusable Compute, safe authorised offline execution and the Planetary Automation Project. Eight buildings and fourteen projects extend the existing civilisation. Interstellar and ascension remain disabled.
+
+[Commission report, balancing and verification](docs/commission-004.md)
+
+```sh
+npm run test:intelligence
+node scripts/simulate-intelligence.js --write
+```
+
 ## Commission 003 · v0.5.0
 
 Five research disciplines and 24 new discoveries, manually funded laboratory projects, optional breakthroughs, four era palettes, inspectable infrastructure, an evolving chairman, pure Comfort cosmetics, two reasoning activities and an exportable civilisation chronicle. Existing corporate progress migrates to schema 5. Intelligence and ascension remain disabled.

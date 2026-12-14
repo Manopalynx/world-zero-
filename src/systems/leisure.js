@@ -12,6 +12,7 @@ export const activitiesDefaults = () => ({
 });
 export const comfort = (s, c) =>
   ([0, 25, 60][s.corporate.residence] || 0) +
+  c.buildings.reduce((n, b) => n + (b.comfort || 0) * (s.owned[b.id] || 0), 0) +
   (c.cosmetics || [])
     .filter((x) => s.chairman.owned.includes(x.id))
     .reduce((n, x) => n + x.comfort, 0);

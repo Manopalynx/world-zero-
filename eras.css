@@ -223,7 +223,8 @@ body[data-era] .gather {
   color: var(--button-ink);
   box-shadow: 0 3px 0 var(--accent-ink);
 }
-body[data-era]:not([data-era="corporate"]) .gather {
+body[data-era]:not([data-era="corporate"]):not([data-era="intelligence"])
+  .gather {
   color: #fff6df;
 }
 body[data-era] .gather small {

@@ -13,7 +13,7 @@ const board = () => {
 const delegate = (s) => {
   for (const id of ["build", "research", "events"]) s.policies[id] = true;
 };
-test("fourth era is active, subsequent eras and ascension remain disabled", () => {
+test("corporate era is active; wealth alone cannot unlock Intelligence and ascension stays disabled", () => {
   const s = e.fresh();
   s.total = 999999;
   assert.equal(e.era(s), 2);
@@ -207,7 +207,7 @@ test("version 3 saves migrate neutrally, preserve old policies, events and every
   old.money = old.total = 2000;
   const r = e.decodeSave(old);
   assert.ok(r.ok);
-  assert.equal(r.state.version, 5);
+  assert.equal(r.state.version, 6);
   assert.equal(r.state.owned.fire, 4);
   assert.equal(r.state.owned.chalk_hq, 0);
   assert.equal(r.state.events.soup, "mine");

@@ -1,3 +1,6 @@
+import * as intelligence from "./systems/intelligence.js";
+import * as planner from "./systems/planner.js";
+import * as simulation from "./systems/simulation.js";
 import * as science from "./systems/science.js";
 import * as leisure from "./systems/leisure.js";
 import {
@@ -50,8 +53,8 @@ export function createEngine(c = CATALOG) {
     loyalty: (s) => economy.loyalty(s, c),
     earn: (s, n) => economy.earn(s, n, c),
     buy: (s, id) => economy.buy(s, id, c),
-    tick: (s, seconds) => economy.tick(s, seconds, c),
-    offline: (s, now = Date.now()) => economy.offline(s, now, c),
+    tick: (s, seconds) => simulation.advance(s, seconds, c),
+    offline: (s, now = Date.now()) => simulation.offline(s, now, c),
     gather(s, now = Date.now()) {
       const n = economy.power(s, c);
       economy.earn(s, n, c);
@@ -64,6 +67,23 @@ export function createEngine(c = CATALOG) {
       c.research.find((t) => t.id === id)?.project
         ? science.start(s, id, c)
         : technology.research(s, id, c),
+    aiRequirements: (s) => planner.activationRequirements(s, c),
+    activateAI: (s, name, purpose) =>
+      intelligence.activate(s, name, purpose, c),
+    compute: (s) => planner.computeState(s, c),
+    aiPlan: (s, id) => planner.plan(s, id, c),
+    aiRecommendations: (s) => planner.recommendations(s, c),
+    aiAuthority: (s, level) => intelligence.setAuthority(s, level, c),
+    aiRefresh: (s) => intelligence.refreshAuthority(s, c),
+    aiApprove: (s, id, options) => intelligence.approve(s, id, options, c),
+    aiControl: (s, id, action) => intelligence.control(s, id, action, c),
+    aiConfigure: intelligence.configureProgramme,
+    aiBudget: (s, id, money, science) =>
+      intelligence.addBudget(s, id, money, science, c),
+    aiDecide: (s, id, decision) => intelligence.decide(s, id, decision, c),
+    aiAssess: (s) => intelligence.assess(s, c),
+    aiChat: (s) => intelligence.chat(s, c),
+    planetaryRequirements: (s) => planner.planetaryRequirements(s, c),
     capacity: (s) => science.capacity(s, c),
     assigned: science.assigned,
     projectRates: (s) => science.projectRates(s, c),
@@ -97,6 +117,9 @@ export function createEngine(c = CATALOG) {
     buyAscension: (s, id) => ascension.buyAscension(s, id, c),
   };
   for (const key of [
+    "activateAI",
+    "aiApprove",
+    "aiControl",
     "buy",
     "tick",
     "offline",
@@ -115,7 +138,34 @@ export function createEngine(c = CATALOG) {
     const original = api[key];
     api[key] = (s, ...args) => {
       const result = original(s, ...args);
-      if (result !== false) synchronise(s, c);
+      if (result !== false) {
+        if (key === "gather") {
+          intelligence.bump(s, "manual");
+          if (s.ai.observations.manual && s.ai.observations.manual % 20 === 0)
+            intelligence.say(s, "manual", c);
+        }
+        if (key === "choose")
+          intelligence.reactDecision(s, args[1] || c.events[0]?.id, c);
+        if (key === "research") intelligence.bump(s, "curiosity");
+        if (key === "buyCosmetic") {
+          intelligence.bump(
+            s,
+            "luxury",
+            c.cosmetics.find((x) => x.id === args[0]).cost,
+          );
+          intelligence.say(s, "luxury", c);
+        }
+        if (key === "buy") {
+          const b = c.buildings.find((x) => x.id === args[0]);
+          intelligence.bump(
+            s,
+            b.comfort ? "luxury" : "expansion",
+            b.comfort ? b.cost : 1,
+          );
+          if (b.comfort) intelligence.say(s, "luxury", c);
+        }
+        synchronise(s, c);
+      }
       return result;
     };
   }
@@ -123,6 +173,21 @@ export function createEngine(c = CATALOG) {
 }
 export const engine = createEngine();
 export const {
+  aiRequirements,
+  activateAI,
+  compute,
+  aiPlan,
+  aiRecommendations,
+  aiAuthority,
+  aiRefresh,
+  aiApprove,
+  aiControl,
+  aiConfigure,
+  aiBudget,
+  aiDecide,
+  aiAssess,
+  aiChat,
+  planetaryRequirements,
   capacity,
   assigned,
   projectRates,

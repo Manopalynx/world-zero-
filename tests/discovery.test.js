@@ -15,7 +15,7 @@ const laboratory = () => {
 };
 test("five disciplines and 24 new discoveries preserve all nine previous IDs and prices", () => {
   assert.equal(CATALOG.disciplines.length, 5);
-  assert.equal(CATALOG.research.length, 33);
+  assert.equal(CATALOG.research.filter((t) => t.era <= 3).length, 33);
   for (const [id, cost] of [
     ["tools", 5],
     ["embers", 15],
@@ -249,7 +249,7 @@ test("migration recovers known facts without dates or unseen transitions, while 
   old.corporate.proposals.central_lab = { status: "approved", until: 0 };
   const r = e.decodeSave(old);
   assert.ok(r.ok);
-  assert.equal(r.state.version, 5);
+  assert.equal(r.state.version, 6);
   assert.equal(r.state.events.soup, "mine");
   assert.equal(r.state.corporate.residence, 1);
   assert.equal(r.state.corporate.proposals.central_lab.status, "approved");

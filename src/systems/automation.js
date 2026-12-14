@@ -1,3 +1,4 @@
+import { taskLocked } from "./intelligence-state.js";
 import { cost, unitRate, buy } from "./economy.js";
 import { available } from "./progression.js";
 import { canResearch, research } from "./research.js";
@@ -25,6 +26,8 @@ export function automate(s, c) {
         .filter(
           (b) =>
             available(s, b, c) &&
+            !taskLocked(s, "build", b.id) &&
+            !b.comfort &&
             (s.owned[b.id] || 0) < (b.limit ?? c.economy.buildingLimit) &&
             (!targeted || b.id === org.buildTarget),
         )
@@ -46,6 +49,7 @@ export function automate(s, c) {
       const options = c.research.filter(
         (t) =>
           !t.project &&
+          !taskLocked(s, "research", t.id) &&
           canResearch(s, t, c) &&
           s.science - t.cost >= org.scienceReserve,
       );

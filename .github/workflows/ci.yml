@@ -25,6 +25,9 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:safari
+      - run: npm run test:intelligence
+        env:
+          PLAYWRIGHT_BUNDLED: "1"
       - run: npm run test:discovery
         env:
           PLAYWRIGHT_BUNDLED: "1"
