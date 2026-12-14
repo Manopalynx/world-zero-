@@ -30,18 +30,15 @@ The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, d
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
-## This release · v0.2.0
+## Commission 001 · v0.3.0
 
-- Three playable eras: Primitive Mammal, Agricultural Revolution, Industrial Mammal. Era thresholds use lifetime production: 1,500 and 25,000 resources.
-- Eight buildings that visibly populate the SVG world, six discoveries, ten achievements and an enduring bathtub.
-- The Great Soup Dispute, with three permanent economic paths and a visible loyalty score. Loyalty is descriptive in this release; unrest and population simulation are future work.
-- Optional frenzy: 20 gathers in 12 seconds, with a 60-second rest between attempts. Failure never removes resources.
-- Research-gated automatic construction, research and decisions, with configurable spending priorities. Automation runs while the game is open; offline production is collected without offline spending.
-- Automatic browser saves every five seconds and on meaningful actions; JSON import/export, validated backup restoration and prototype save migration. Offline earnings are capped at eight hours.
-- Installable manifest and offline service worker. PNG Home Screen icons, iPhone safe-area layouts, and Safari-friendly form controls are included. In Safari, use Share → Add to Home Screen to install. Web fonts are optional, with local fallbacks.
-- A proposal form that opens a prefilled GitHub Issue. The player reviews and submits it on GitHub; no account data or suggestions are sent by the game itself.
+This release preserves the published forest/copper interface, iPhone PWA, illustrations and existing economic values, and reorganises navigation into **World, Build, Research, Story and Empire**. Empire contains automation, achievements, proposals and future ascension.
 
-Later eras are explicitly marked as future chapters. This release does **not** include prestige, multiverse gameplay, additional crises, population dynamics, cloud saves, voting or player accounts. See [the design direction](docs/design.md).
+The economy, eras, research, events, challenges, achievements, automation and ascension now have independent systems and data registries. Existing content remains three playable eras, eight buildings, six discoveries, one soup decision, frenzy and ten achievements. Later creative content and major balancing remain the design team's responsibility.
+
+Version 3 saves migrate the original prototype and live version 2 progress. Unreadable/newer saves are preserved and block autosave until the player confirms recovery or a restart. Imports and exports use the same validated schema. Offline earnings stay capped at eight hours. There are no runtime dependencies or paid hosting requirements.
+
+**[Read the content authoring and architecture guide](docs/architecture.md)** for exact examples, extension boundaries, save contracts, testing and unresolved items. **[Design direction](docs/design.md)** records the longer civilisation arc. Ascension is implemented and tested behind a disabled content switch; no prestige economy or public reset action is enabled yet.
 
 ## GitHub Pages
 
@@ -51,18 +48,16 @@ Pages uses **Deploy from a branch → main → / (root)** under **Settings → P
 
 The `_config.yml` excludes development tooling, tests and documentation from the Pages site. No local build step or paid hosting is required. The connected integration can read Pages settings but cannot change them; no settings changes are needed for this configuration.
 
-## Modules
+## Source map
 
-| File             | Responsibility                                                           |
-| ---------------- | ------------------------------------------------------------------------ |
-| `src/content.js` | Eras, buildings, research, decisions, achievements and incidental humour |
-| `src/engine.js`  | Economy, progression, policy execution, validation and save migration    |
-| `src/world.js`   | Original vector landscape and building illustrations                     |
-| `src/app.js`     | Navigation, UI, browser storage, challenge timing and interactions       |
-| `src/icons.js`   | Local interface icon library                                             |
-| `style.css`      | Responsive presentation and reduced-motion support                       |
-| `sw.js`          | Versioned offline cache                                                  |
+- `src/data/`: independently editable content registries.
+- `src/systems/`: DOM-free game rules and calculations.
+- `src/persistence/`: schema, migrations and protected storage.
+- `src/engine.js`: default engine and injectable catalog facade.
+- `src/app.js`: the five departments and browser interaction.
+- `src/world.js`: ownership-driven artwork and reusable sprites.
+- `src/catalog.js`: content validation.
 
-The current save key is `world-zero-mammal-v2`. The old `world-zero-mammal-v1` is read only when no current save exists, and remains untouched. Export a save before clearing browser storage or changing devices. There is no backend or cross-device sync.
+The stable save key is `world-zero-mammal`; legacy `world-zero-mammal-v2` and `world-zero-mammal-v1` are read for migration and remain untouched. Saves are local to the browser, with portable JSON backups rather than account sync.
 
-When changing cached assets, update the cache version in `sw.js`. The worker uses the network when available, falling back to the cached app offline.
+When adding cached modules, update `sw.js` and bump its cache version. Content edits within existing modules need no engine changes. GitHub Actions runs syntax/content checks, engine/save/PWA tests, iPhone WebKit profiles and Chromium browser flows before review.

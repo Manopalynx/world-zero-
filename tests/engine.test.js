@@ -89,10 +89,10 @@ test("automation requires research and selects construction by policy", () => {
   s.policies.events = true;
   s.priority = "cooperative";
   automate(s);
-  assert.equal(s.choice, null);
+  assert.equal(s.events.soup, undefined);
   s.research.push("systems");
   automate(s);
-  assert.equal(s.choice, "share");
+  assert.equal(s.events.soup, "share");
 });
 test("offline production is limited to eight hours and ignores backward clocks", () => {
   const s = fresh();
@@ -108,7 +108,7 @@ test("save validation rejects malformed and hostile imports", () => {
   for (const patch of [
     { money: Infinity },
     { money: 1 },
-    { choice: "oops" },
+    { events: { soup: "oops" } },
     { research: ["imaginary"] },
     { research: ["tools", "tools"] },
     { awards: ["<script>"] },
@@ -137,6 +137,6 @@ test("legacy prototype progress maps to the new content", () => {
   assert.ok(valid(s));
   assert.equal(s.owned.factory, 6);
   assert.equal(s.owned.village, 2);
-  assert.equal(s.choice, "monetise");
+  assert.equal(s.events.soup, "monetise");
   assert.ok(s.research.includes("delegation"));
 });

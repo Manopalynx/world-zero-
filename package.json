@@ -1,14 +1,15 @@
 {
   "name": "mammal-clicker",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node scripts/serve.js",
-    "test": "node --test tests/engine.test.js",
+    "test": "node --test tests/*.test.js",
     "test:browser": "node tests/browser.js",
-    "check": "node --check src/app.js && node --check src/engine.js && node --check src/world.js",
-    "test:safari": "node tests/safari.js"
+    "check": "node scripts/check.js",
+    "test:safari": "node tests/safari.js",
+    "test:upgrade": "node tests/upgrade.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2"

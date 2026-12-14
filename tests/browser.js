@@ -1,7 +1,7 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 await mkdir("test-results", { recursive: true });
 import { fresh, SAVE_KEY } from "../src/engine.js";
 const server = spawn(process.execPath, ["scripts/serve.js"], { stdio: "pipe" });
@@ -47,15 +47,30 @@ const load = async (state) => {
   await page.goto(url);
   await page.locator("#gather").waitFor();
 };
+async function navigate(view) {
+  if (["automation", "achievements", "proposals", "ascension"].includes(view)) {
+    await page.locator('[data-view="empire"]').click();
+    await page.locator(`[data-panel="${view}"]`).click();
+  } else await page.locator(`[data-view="${view}"]`).click();
+}
 try {
   await load(null);
+  assert.deepEqual(
+    await page.locator(".sidebar nav button").allTextContents(),
+    ["World", "Build", "Research", "Story", "Empire"],
+  );
   assert.equal(await page.locator("#frenzy-banner").isVisible(), false);
+  await navigate("build");
   assert.equal(await page.locator('[data-buy="fire"]').isDisabled(), true);
+  await navigate("world");
   for (let i = 0; i < 15; i++) await page.locator("#gather").click();
+  await navigate("build");
   await page.locator('[data-buy="fire"]').click();
   assert.match(await page.locator('[data-buy="fire"]').innerText(), /Owned 1/);
   await page.reload();
+  await navigate("build");
   assert.match(await page.locator('[data-buy="fire"]').innerText(), /Owned 1/);
+  await navigate("world");
   await page.waitForFunction(
     () => document.querySelectorAll(".toast").length === 0,
   );
@@ -63,7 +78,7 @@ try {
     path: "test-results/mammal-desktop.png",
     fullPage: true,
   });
-  await page.locator('[data-view="chronicle"]').click();
+  await navigate("story");
   await page.locator("#start-frenzy").click();
   assert.equal(await page.locator("#frenzy-banner").isVisible(), true);
   for (let i = 0; i < 20; i++) await page.locator("#gather").click();
@@ -77,12 +92,14 @@ try {
   state.science = 1000;
   await load(state);
   assert.match(await page.locator("h1").innerText(), /industrial scale/);
+  await navigate("build");
   await page.locator('[data-buy="factory"]').click();
+  await navigate("world");
   assert.ok((await page.locator(".smoke").count()) > 0);
-  await page.locator('[data-view="research"]').click();
+  await navigate("research");
   for (const id of ["tools", "crops", "delegation", "systems"])
     await page.locator(`[data-tech="${id}"]`).click();
-  await page.locator('[data-view="automation"]').click();
+  await navigate("automation");
   await page
     .getByRole("switch", { name: "Automatic construction", exact: true })
     .click();
@@ -99,10 +116,10 @@ try {
     "priority",
     "Automation must preserve policy focus",
   );
-  await page.locator('[data-view="chronicle"]').click();
+  await navigate("story");
   await page.locator('[data-choice="share"]').click();
   assert.match(await page.locator(".story-card").innerText(), /70 \/ 100/);
-  await page.locator('[data-view="achievements"]').click();
+  await navigate("achievements");
   assert.ok((await page.locator(".achievement:not(.unearned)").count()) > 3);
   await page.locator('[data-action="settings"]').first().click();
   const downloadPromise = page.waitForEvent("download");
@@ -125,7 +142,7 @@ try {
   });
   await page.locator('[data-action="confirm-import"]').click();
   assert.match(await page.locator("h1").innerText(), /Someone else/);
-  await page.locator('[data-view="proposals"]').click();
+  await navigate("proposals");
   await page.locator("#proposal-title").fill("Better soup");
   await page.locator("#proposal-body").fill("A new kind of bath.");
   const popupPromise = context.waitForEvent("page");
@@ -143,12 +160,13 @@ try {
   for (const view of [
     "world",
     "research",
-    "chronicle",
+    "build",
+    "story",
     "automation",
     "achievements",
     "proposals",
   ]) {
-    await page.locator(`[data-view="${view}"]`).click();
+    await navigate(view);
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -157,7 +175,7 @@ try {
       "overflow on " + view,
     );
   }
-  await page.locator('[data-view="world"]').click();
+  await navigate("world");
   await page.waitForFunction(
     () => document.querySelectorAll(".toast").length === 0,
   );
@@ -193,7 +211,9 @@ try {
     );
   }, SAVE_KEY);
   await page.goto(url);
+  await navigate("build");
   assert.match(await page.locator('[data-buy="fire"]').innerText(), /Owned 1/);
+  await navigate("world");
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.waitForTimeout(200);
   await context.setOffline(true);
@@ -201,6 +221,29 @@ try {
   await page.locator("#gather").click();
   assert.ok(await page.locator("#gather").isVisible());
   await context.setOffline(false);
+  // A future save must survive autosave and manual play until explicitly replaced.
+  await page.goto(url + "/seed");
+  await page.evaluate((key) => {
+    localStorage.setItem(key, '{"version":99}');
+  }, SAVE_KEY);
+  await page.goto(url);
+  await page.locator("#save-recovery").waitFor();
+  await page.locator("#gather").click();
+  assert.equal(
+    await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY),
+    '{"version":99}',
+  );
+  await page
+    .getByRole("button", { name: "Open settings", exact: true })
+    .click();
+  const preservedDownload = page.waitForEvent("download");
+  await page.locator('[data-action="export-original"]').click();
+  const preserved = await preservedDownload;
+  assert.equal(
+    await readFile(await preserved.path(), "utf8"),
+    '{"version":99}',
+  );
+  await page.locator('[data-action="close-dialog"]').click();
   assert.deepEqual(errors, []);
   console.log(
     "Browser checks passed: play loop, saves, frenzy, research, decisions, automation, proposals, mobile, migration and offline reload.",

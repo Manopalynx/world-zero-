@@ -1,24 +1,53 @@
-const CACHE = "mammal-v2.0.2";
+const CACHE = "mammal-v3.0.0";
 const ASSETS = [
   "./",
-  "./index.html",
-  "./style.css",
-  "./src/app.js",
-  "./src/content.js",
-  "./src/engine.js",
-  "./src/world.js",
-  "./src/icons.js",
   "./icon.svg",
   "./icons/mammal-180.png",
   "./icons/mammal-192.png",
   "./icons/mammal-512.png",
+  "./index.html",
   "./manifest.webmanifest",
+  "./src/app.js",
+  "./src/bootstrap.js",
+  "./src/catalog.js",
+  "./src/content.js",
+  "./src/data/achievements.js",
+  "./src/data/ascension.js",
+  "./src/data/automation.js",
+  "./src/data/buildings.js",
+  "./src/data/challenges.js",
+  "./src/data/config.js",
+  "./src/data/dialogue.js",
+  "./src/data/economy.js",
+  "./src/data/eras.js",
+  "./src/data/events.js",
+  "./src/data/research.js",
+  "./src/data/world.js",
+  "./src/engine.js",
+  "./src/icons.js",
+  "./src/persistence/state.js",
+  "./src/persistence/store.js",
+  "./src/systems/achievements.js",
+  "./src/systems/ascension.js",
+  "./src/systems/automation.js",
+  "./src/systems/challenges.js",
+  "./src/systems/economy.js",
+  "./src/systems/progression.js",
+  "./src/systems/research.js",
+  "./src/systems/rules.js",
+  "./src/systems/story.js",
+  "./src/world.js",
+  "./style.css",
 ];
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) =>
+        cache.addAll(
+          ASSETS.map((url) => new Request(url, { cache: "reload" })),
+        ),
+      )
       .then(() => self.skipWaiting()),
   ),
 );
@@ -43,7 +72,7 @@ self.addEventListener("fetch", (event) => {
   )
     return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
@@ -55,7 +84,7 @@ self.addEventListener("fetch", (event) => {
       })
       .catch(
         async () =>
-          (await caches.match(event.request)) ||
+          (await caches.match(event.request, { ignoreSearch: true })) ||
           (event.request.mode === "navigate"
             ? await caches.match("./index.html")
             : Response.error()),

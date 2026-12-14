@@ -1,0 +1,204 @@
+const safeId = (id) =>
+  typeof id === "string" &&
+  /^[a-z][a-z0-9_-]*$/.test(id) &&
+  !["constructor", "prototype", "__proto__"].includes(id);
+export function assertCatalog(c) {
+  const fail = (message) => {
+    throw new Error("Invalid content: " + message);
+  };
+  const finite = (n, label, positive = false) => {
+    if (!Number.isFinite(n) || n < (positive ? Number.MIN_VALUE : 0))
+      fail(label);
+  };
+  const collections = [
+    "eras",
+    "buildings",
+    "research",
+    "events",
+    "achievements",
+    "challenges",
+    "policies",
+    "priorities",
+  ];
+  for (const key of collections) {
+    if (
+      !Array.isArray(c[key]) ||
+      new Set(c[key].map((x) => x.id)).size !== c[key].length ||
+      c[key].some((x) => !safeId(x.id))
+    )
+      fail(key + " needs unique stable IDs");
+  }
+  if (
+    !Number.isInteger(c.revision) ||
+    c.revision < 1 ||
+    !c.eras.length ||
+    !c.priorities.length
+  )
+    fail("revision / initial era / priority");
+  const has = (key, id) => c[key].some((x) => x.id === id);
+  function rule(r) {
+    if (!r) return;
+    if (r.all || r.any) {
+      const list = r.all || r.any;
+      if (!Array.isArray(list) || !list.length) fail("empty condition");
+      list.forEach(rule);
+      return;
+    }
+    if (r.not) {
+      rule(r.not);
+      return;
+    }
+    if (r.research) {
+      if (!has("research", r.research)) fail("research condition");
+      return;
+    }
+    if (r.policy) {
+      if (!has("policies", r.policy)) fail("policy condition");
+      return;
+    }
+    if (r.event) {
+      const e = c.events.find((e) => e.id === r.event);
+      if (!e || (r.choice && !e.choices.some((x) => x.id === r.choice)))
+        fail("event condition");
+      return;
+    }
+    if (r.owned) {
+      if (!has("buildings", r.owned)) fail("building condition");
+    } else if (r.challenge) {
+      if (!has("challenges", r.challenge)) fail("challenge condition");
+    } else if (
+      ![
+        "total",
+        "money",
+        "taps",
+        "science",
+        "played",
+        "buildingCount",
+      ].includes(r.stat)
+    )
+      fail("condition stat");
+    finite(r.gte, "condition threshold");
+  }
+  function effects(list = []) {
+    for (const e of list) {
+      if (!["production", "click", "loyalty"].includes(e.stat))
+        fail("effect stat");
+      if (e.add !== undefined && !Number.isFinite(e.add))
+        fail("effect addition");
+      if (e.multiply !== undefined)
+        finite(e.multiply, "effect multiplier", true);
+      if (
+        e.buildings &&
+        (!Array.isArray(e.buildings) ||
+          e.buildings.some((id) => !has("buildings", id)))
+      )
+        fail("effect building");
+    }
+  }
+  const checkBase = (d) => {
+    if (
+      d.era !== undefined &&
+      (!Number.isInteger(d.era) || d.era < 0 || d.era >= c.eras.length)
+    )
+      fail("era reference");
+    rule(d.when);
+  };
+  c.eras.forEach((e) => {
+    if (!e.future) rule(e.unlock);
+  });
+  c.buildings.forEach((b) => {
+    checkBase(b);
+    finite(b.cost, "building cost", true);
+    finite(b.rate, "building rate", true);
+    if (b.growth !== undefined) finite(b.growth, "cost growth", true);
+    if (
+      b.introduced !== undefined &&
+      (!Number.isInteger(b.introduced) ||
+        b.introduced < 1 ||
+        b.introduced > c.revision)
+    )
+      fail("content revision");
+  });
+  c.research.forEach((t) => {
+    checkBase(t);
+    finite(t.cost, "research cost");
+    effects(t.effects);
+    if (t.requires && !has("research", t.requires)) fail("research dependency");
+    const seen = new Set([t.id]);
+    let next = t.requires;
+    while (next) {
+      if (seen.has(next)) fail("research dependency cycle");
+      seen.add(next);
+      next = c.research.find((x) => x.id === next)?.requires;
+    }
+  });
+  c.events.forEach((e) => {
+    checkBase(e);
+    rule(e.unlock);
+    if (
+      !e.choices?.length ||
+      new Set(e.choices.map((x) => x.id)).size !== e.choices.length
+    )
+      fail("event choices");
+    e.choices.forEach((x) => {
+      if (!safeId(x.id)) fail("choice ID");
+      effects(x.effects);
+    });
+  });
+  c.challenges.forEach((x) => {
+    checkBase(x);
+    if (!safeId(x.kind) || !Number.isInteger(x.target) || x.target < 1)
+      fail("challenge target");
+    finite(x.durationSeconds, "challenge duration", true);
+    finite(x.cooldownSeconds, "challenge cooldown");
+    finite(x.reward.minimum, "challenge minimum");
+    finite(x.reward.productionSeconds, "challenge production reward");
+  });
+  c.achievements.forEach((a) => rule(a.when));
+  c.policies.forEach((p) => {
+    if (
+      !["build", "research", "events"].includes(p.action) ||
+      (p.requires && !has("research", p.requires))
+    )
+      fail("policy action / dependency");
+  });
+  c.priorities.forEach((p) => {
+    if (!["cheapest", "efficient"].includes(p.construction))
+      fail("construction priority");
+  });
+  if (typeof c.prestige.enabled !== "boolean") fail("prestige switch");
+  if (c.prestige.enabled) {
+    rule(c.prestige.unlock);
+    if (
+      !c.prestige.gain ||
+      !["total", "money", "science"].includes(c.prestige.gain.stat)
+    )
+      fail("ascension gain");
+    finite(c.prestige.gain.per, "ascension conversion", true);
+  }
+  const upgrades = c.prestige.upgrades;
+  if (
+    !Array.isArray(upgrades) ||
+    new Set(upgrades.map((u) => u.id)).size !== upgrades.length
+  )
+    fail("ascension upgrades");
+  upgrades.forEach((u) => {
+    if (
+      !safeId(u.id) ||
+      (u.requires && !upgrades.some((v) => v.id === u.requires))
+    )
+      fail("ascension upgrade");
+    finite(u.cost, "upgrade cost");
+    effects(u.effects);
+  });
+  for (const key of [
+    "baseClick",
+    "researchPerResource",
+    "costGrowth",
+    "buildingLimit",
+    "offlineSeconds",
+    "cap",
+  ])
+    finite(c.economy[key], key, true);
+  return c;
+}

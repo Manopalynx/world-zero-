@@ -32,24 +32,19 @@ try {
     );
     await page.locator("#gather").waitFor();
     for (let i = 0; i < 15; i++) await page.locator("#gather").tap();
+    await page.locator('[data-view="build"]').tap();
     await page.locator('[data-buy="fire"]').tap();
     assert.match(
       await page.locator('[data-buy="fire"]').innerText(),
       /Owned 1/,
     );
     await page.reload();
+    await page.locator('[data-view="build"]').tap();
     assert.match(
       await page.locator('[data-buy="fire"]').innerText(),
       /Owned 1/,
     );
-    for (const view of [
-      "research",
-      "chronicle",
-      "automation",
-      "achievements",
-      "proposals",
-      "world",
-    ]) {
+    for (const view of ["research", "build", "story", "empire", "world"]) {
       await page.locator(`[data-view="${view}"]`).tap();
       assert.ok(
         await page.evaluate(
@@ -58,7 +53,8 @@ try {
         model + ": overflow on " + view,
       );
     }
-    await page.locator('[data-view="proposals"]').tap();
+    await page.locator('[data-view="empire"]').tap();
+    await page.locator('[data-panel="proposals"]').tap();
     assert.ok(
       await page
         .locator("#proposal-title")
