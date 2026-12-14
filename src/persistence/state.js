@@ -1,11 +1,23 @@
-import { corporateDefaults, DEPARTMENT_IDS } from "../systems/organisation.js";
-export const SAVE_VERSION = 4;
+import { scientificDefaults } from "../systems/science.js";
+import { chairmanDefaults, activitiesDefaults } from "../systems/leisure.js";
+import { synchronise } from "../systems/history.js";
+import { eraIndex } from "../systems/progression.js";
+import {
+  autonomy,
+  corporateDefaults,
+  DEPARTMENT_IDS,
+} from "../systems/organisation.js";
+export const SAVE_VERSION = 5;
 export const SAVE_KEY = "world-zero-mammal";
 export const LEGACY_KEYS = ["world-zero-mammal-v2", "world-zero-mammal-v1"];
 export function fresh(c, now = Date.now()) {
   return {
     version: SAVE_VERSION,
     contentVersion: c.revision,
+    scientific: scientificDefaults(),
+    chairman: chairmanDefaults(),
+    activities: activitiesDefaults(),
+    chronicle: [],
     corporate: corporateDefaults(),
     money: 0,
     total: 0,
@@ -187,6 +199,122 @@ export function valid(s, c) {
       ).length > 1
     )
       return false;
+  const science = s.scientific,
+    chairman = s.chairman,
+    activities = s.activities;
+  if (
+    !record(science) ||
+    ![0, 30, 60, 90].includes(science.autonomyBaseline) ||
+    !["balanced", ...c.disciplines.map((d) => d.id)].includes(
+      science.priority,
+    ) ||
+    !list(
+      science.seenEras,
+      c.eras.filter((e) => !e.future).map((e) => e.id),
+    ) ||
+    !record(science.projects)
+  )
+    return false;
+  let allocation = 0;
+  for (const [id, p] of Object.entries(science.projects)) {
+    const t = c.research.find((t) => t.id === id);
+    if (
+      !t?.project ||
+      s.research.includes(id) ||
+      !record(p) ||
+      !num(p.progress) ||
+      p.progress >= t.project.work ||
+      !count(p.allocation) ||
+      p.allocation < 1 ||
+      p.allocation > 6 ||
+      typeof p.paused !== "boolean" ||
+      !num(p.paid)
+    )
+      return false;
+    if (!p.paused) allocation += p.allocation;
+  }
+  if (allocation > 6) return false;
+  if (
+    !record(chairman) ||
+    !list(
+      chairman.owned,
+      c.cosmetics.map((x) => x.id),
+    ) ||
+    !record(chairman.equipped)
+  )
+    return false;
+  for (const [slot, defaultValue] of Object.entries({
+    robe: "auto",
+    accessory: "none",
+    bath: "none",
+    drink: "coconut",
+  })) {
+    const id = chairman.equipped[slot];
+    if (
+      id !== defaultValue &&
+      !(
+        chairman.owned.includes(id) &&
+        c.cosmetics.some((x) => x.id === id && x.slot === slot)
+      )
+    )
+      return false;
+  }
+  if (
+    !record(activities) ||
+    !record(activities.records) ||
+    typeof activities.feedback !== "string" ||
+    activities.feedback.length > 1000
+  )
+    return false;
+  if (
+    Object.entries(activities.records).some(
+      ([id, r]) =>
+        !c.activities.some((x) => x.id === id) ||
+        !record(r) ||
+        !count(r.completed) ||
+        !num(r.last) ||
+        r.last > s.played,
+    )
+  )
+    return false;
+  if (activities.active !== null) {
+    const a = activities.active;
+    if (
+      !record(a) ||
+      !c.activities.some((x) => x.id === a.id) ||
+      !count(a.step) ||
+      a.step > 2 ||
+      !count(a.lamps) ||
+      a.lamps > 63
+    )
+      return false;
+  }
+  if (
+    !Array.isArray(s.chronicle) ||
+    s.chronicle.length > 2000 ||
+    new Set(s.chronicle.map((e) => e.id)).size !== s.chronicle.length ||
+    s.chronicle.some(
+      (e) =>
+        !record(e) ||
+        !count(e.run) ||
+        e.run > s.ascension.count ||
+        typeof e.id !== "string" ||
+        e.id.length > 180 ||
+        typeof e.kind !== "string" ||
+        e.kind.length > 40 ||
+        typeof e.subject !== "string" ||
+        e.subject.length > 150 ||
+        typeof e.text !== "string" ||
+        e.text.length > 500 ||
+        typeof e.detail !== "string" ||
+        e.detail.length > 1000 ||
+        typeof e.migrated !== "boolean" ||
+        (e.elapsed !== null &&
+          (!num(e.elapsed) ||
+            (e.run === s.ascension.count && e.elapsed > s.played))),
+    )
+  )
+    return false;
   return true;
 }
 export function normalise(s, c) {
@@ -195,6 +323,10 @@ export function normalise(s, c) {
     n[key] = s[key];
   Object.assign(n.owned, s.owned);
   n.corporate = structuredClone(s.corporate);
+  n.scientific = structuredClone(s.scientific);
+  n.chairman = structuredClone(s.chairman);
+  n.activities = structuredClone(s.activities);
+  n.chronicle = structuredClone(s.chronicle);
   n.research = [...s.research];
   n.events = { ...s.events };
   n.awards = [...s.awards];
@@ -247,6 +379,7 @@ export function migrateV2(old, c) {
     completed: old.frenzies,
     lastStarted: old.lastFrenzy || null,
   };
+  seedHistory(n, c);
   return valid(n, c) ? normalise(n, c) : null;
 }
 export function migrateV1(old, c) {
@@ -273,6 +406,7 @@ export function migrateV1(old, c) {
   if (old.tech[2]) s.research.push("delegation");
   if (old.choice !== null)
     s.events.soup = ["share", "monetise", "mine"][old.choice];
+  seedHistory(s, c);
   return valid(s, c) ? s : null;
 }
 export function decodeSave(input, c) {
@@ -281,17 +415,19 @@ export function decodeSave(input, c) {
     if (old?.version > SAVE_VERSION)
       return { ok: false, error: "This save comes from a newer game version." };
     const state =
-      old?.version === 3
-        ? migrateV3(old, c)
-        : old?.version === SAVE_VERSION
-          ? valid(old, c)
-            ? normalise(old, c)
-            : null
-          : old?.version === 2
-            ? migrateV2(old, c)
-            : old?.version === undefined
-              ? migrateV1(old, c)
-              : null;
+      old?.version === 4
+        ? migrateV4(old, c)
+        : old?.version === 3
+          ? migrateV3(old, c)
+          : old?.version === SAVE_VERSION
+            ? valid(old, c)
+              ? normalise(old, c)
+              : null
+            : old?.version === 2
+              ? migrateV2(old, c)
+              : old?.version === undefined
+                ? migrateV1(old, c)
+                : null;
     return state
       ? {
           ok: true,
@@ -310,5 +446,25 @@ export function decodeSave(input, c) {
 
 export function migrateV3(old, c) {
   const upgraded = { ...old, version: 4, corporate: corporateDefaults() };
+  return migrateV4(upgraded, c);
+}
+
+export function seedHistory(s, c) {
+  s.chronicle = [];
+  s.scientific.autonomyBaseline =
+    [90, 60, 30].find((value) => autonomy(s, c).active >= value) || 0;
+  s.scientific.seenEras = c.eras.slice(0, eraIndex(s, c) + 1).map((e) => e.id);
+  synchronise(s, c, true);
+}
+export function migrateV4(old, c) {
+  const upgraded = {
+    ...old,
+    version: 5,
+    scientific: scientificDefaults(),
+    chairman: chairmanDefaults(),
+    activities: activitiesDefaults(),
+    chronicle: [],
+  };
+  seedHistory(upgraded, c);
   return valid(upgraded, c) ? normalise(upgraded, c) : null;
 }

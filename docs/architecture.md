@@ -121,7 +121,7 @@ Append a policy `{ id, introduced, name, icon, description, requires?, action }`
 
 ## Save contracts and migrations
 
-Current schema: **4**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
+Current schema: **5**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
 
 - Original array-based prototype saves map to stable building/research IDs.
 - Live version 2 saves preserve balances, production, research, decisions, awards, policy settings, challenge records and timestamps.
@@ -133,7 +133,7 @@ Current schema: **4**. Stable storage key: **`world-zero-mammal`**. Lookup order
 - Invalid/truncated/future saves block automatic writes and show recovery instructions. The stored data is preserved until the player confirms a valid import or a new civilisation; Settings can export the preserved raw file for recovery.
 - Imports are validated before confirmation and replacement. Exports use the same versioned JSON state. There is no cross-device account or server.
 
-Offline generation is bounded to eight hours, ignores backward clock elapsed time and updates the collection timestamp. It grants production/research only, without automatic spending or challenge completion. Active challenge deadlines use wall time, preventing a reload from restarting a challenge for free.
+Offline generation is bounded to eight hours, ignores backward clock elapsed time and updates the collection timestamp. It grants production/knowledge and advances explicitly funded scientific projects, without automatic spending, new project initiation, decision resolution or activity/challenge completion. Active challenge deadlines use wall time, preventing a reload from restarting a challenge for free.
 
 ## Verification and release
 
@@ -162,3 +162,19 @@ After changing cached files, bump `CACHE` in `sw.js`. New modules must be added 
 ## Corporate extension (Commission 002)
 
 `data/corporate.js` owns department definitions, proposal cadence, investment programmes and residence tiers. `systems/organisation.js` derives active/capability autonomy and departmental efficiency; `systems/executive.js` handles proposals, residence investments and honest return reports. `corporate-ui.js` renders the management panels; `corporate-art.js` owns campus sprites. Building definitions support independent `knowledge` output and an optional ownership `limit`. Conditions support `department`, `autonomy`, `departmentCount`, and `residence`. Effects additionally support `knowledge`. Events with `routine: false` are excluded from delegated decisions. See the Commission 002 report for the current exact values and migration contract.
+
+## Discovery extension (Commission 003)
+
+`data/research.js` retains instant research and adds `discipline`, array `prerequisites`, optional `project: {work}` in baseline seconds and `capacity`. Five disciplines and the cosmetic/activity/question registries live in `data/discovery.js`. Both old string `requires` and new array prerequisites are enforced together. Use existing condition rules for laboratory/department/Autonomy gates. Content validation checks the complete prerequisite graph and registry references.
+
+To add a discovery, append a unique stable ID with `name`, `desc`, `cost`, `era`, `discipline`, `icon` and prerequisites. Omit `project` for an immediate discovery; include it for a manually funded investigation. `effects` additionally supports `researchSpeed`; `knowledge` applies only to independent building knowledge. Standard effects, capacity and existing unlock rules need no core engine edit. A genuinely new interaction/outcome requires its own controller/renderer and tests. Do not add automatic timed-project purchases to the existing research policy.
+
+`systems/science.js` handles one-time authorisation, allocation, pause/focus and deterministic rates. `economy.tick` segments at project completions and total-resource era boundaries, so completed effects and chronicle times apply at the actual credited boundary. Funding is separate from advancement. Offline processing calls advancement only, never authorisation or automation. Preserve this separation and the eight-hour cap.
+
+`systems/leisure.js` owns pure Comfort and voluntary activities. Cosmetics are `{id,name,desc,slot,cost,era?,when?,comfort}`; supported slots are robe/accessory/bath/drink. Cosmetic ownership is the personal investment; equipment selects its appearance. New illustrated cosmetics need artwork in `chairman-art.js`. Patterns use authored question/answers/correct/explanation data. The six-lamp puzzle is a different controller and does not pretend to be a timed tapping challenge. Keep rewards capped and completion idempotent.
+
+`systems/history.js` records unique run/kind/subject milestones. New events use credited elapsed seconds; recovered facts have null elapsed time and an explicit migrated flag. Migration seeds the baseline of reached eras and existing Autonomy, avoiding replayed introductions or invented milestones. Existing saves cannot supply missing historical dates or intermediate upgrade events. `ascension.js` preserves prior-run history in its test-only reset path; shipped ascension remains off.
+
+`discovery-ui.js` renders the programme, inspectable SVG tree, activity controls, wardrobe and chronicle. `eras.css` uses semantic palette variables across all five departments; `eras[].world.art` supplies matching terrain colours. `world.js` maps ownership/conditions into accessible scene targets; `chairman-art.js` supplies era outfits, personal investments and bounded environmental activity. Always provide a large-control infrastructure fallback alongside SVG targets. New palette elements must use semantic colours and retain readable disabled/focus states.
+
+Schema 5 adds validated scientific projects/priority/seen eras/migration Autonomy baseline, chairman investments/equipment, persistent activities and chronicle. Schema 4 receives neutral defaults without changing old balances or corporate records. Never silently rename IDs or infer a recovered timestamp. `npm run test:discovery` covers desktop and narrow browser flows; the Safari suite reuses those flows with touch input. `node scripts/simulate-discovery.js --write` produces the current comparison without overwriting the Commission 002 baseline.

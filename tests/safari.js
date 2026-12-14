@@ -1,3 +1,4 @@
+import { discoveryFlow } from "./discovery-flow.js";
 import { corporateFlow } from "./corporate-flow.js";
 import { webkit, devices } from "@playwright/test";
 import assert from "node:assert/strict";
@@ -95,6 +96,12 @@ try {
         page,
         "http://127.0.0.1:3000",
         "webkit-" + model.replaceAll(" ", "-"),
+      );
+    if (!process.env.TEST_URL)
+      await discoveryFlow(
+        page,
+        "http://127.0.0.1:3000",
+        "webkit-discovery-" + model.replaceAll(" ", "-"),
       );
     assert.deepEqual(errors, []);
     await context.close();

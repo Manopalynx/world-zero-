@@ -64,6 +64,13 @@ export const BUILDINGS = [
         kind: "field",
         x: 340,
         y: 245,
+        when: { not: { owned: "research_lab", gte: 1 } },
+      },
+      {
+        kind: "field",
+        x: 245,
+        y: 430,
+        when: { owned: "research_lab", gte: 1 },
       },
       {
         kind: "field",
@@ -136,6 +143,14 @@ export const BUILDINGS = [
         kind: "factory",
         x: 580,
         y: 245,
+        when: { not: { owned: "automated_factory", gte: 1 } },
+      },
+      {
+        kind: "factory",
+        x: 580,
+        y: 175,
+        scale: 0.7,
+        when: { owned: "automated_factory", gte: 1 },
       },
       {
         kind: "factory",

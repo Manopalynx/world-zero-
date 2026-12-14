@@ -124,4 +124,92 @@ export const EVENTS = [
       },
     ],
   },
+  {
+    id: "experimental_breakthrough",
+    title: "A result that survives checking",
+    routine: false,
+    era: 3,
+    unlock: {
+      research: "scientific_method",
+    },
+    unlockText: "Complete Scientific Method to review this breakthrough.",
+    text: "The laboratories have reproduced a result twice. Management had budgeted for once. The researchers ask how to make this rare behaviour routine.",
+    choices: [
+      {
+        id: "replication",
+        name: "Fund careful replication",
+        desc: "Project speed +8%. Independent knowledge −5%: time is spent checking the work.",
+        result:
+          "The laboratories begin checking results before putting them on the quarterly report.",
+        effects: [
+          {
+            stat: "researchSpeed",
+            multiply: 1.08,
+          },
+          {
+            stat: "knowledge",
+            multiply: 0.95,
+          },
+        ],
+      },
+      {
+        id: "field_science",
+        name: "Take the science into the field",
+        desc: "Community production +8%. Independent knowledge −3% while researchers teach.",
+        result:
+          "The farms receive a field manual. It contains fewer diagrams of the chairman than expected.",
+        effects: [
+          {
+            stat: "production",
+            buildings: ["forager", "farm", "village"],
+            multiply: 1.08,
+          },
+          {
+            stat: "knowledge",
+            multiply: 0.97,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "instrumentation_breakthrough",
+    title: "More signal. Less meeting.",
+    routine: false,
+    era: 3,
+    unlock: {
+      research: "information_theory",
+    },
+    unlockText: "Complete Information Theory to review this breakthrough.",
+    text: "The researchers can now distinguish useful information from the communications department. They propose two ways to invest the discovery.",
+    choices: [
+      {
+        id: "instruments",
+        name: "Build finer instruments",
+        desc: "One additional laboratory capacity unit. Independent knowledge −5% for instrument calibration.",
+        result:
+          "The laboratories get more precise instruments. The bath gets a thermometer with unnecessary decimal places.",
+        capacity: 1,
+        effects: [
+          {
+            stat: "knowledge",
+            multiply: 0.95,
+          },
+        ],
+      },
+      {
+        id: "archives",
+        name: "Build a better scientific archive",
+        desc: "Independent knowledge +8%. No additional laboratory capacity.",
+        result:
+          "The civilisation can finally find a document without establishing another department.",
+        effects: [
+          {
+            stat: "knowledge",
+            multiply: 1.08,
+          },
+        ],
+      },
+    ],
+  },
 ];

@@ -7,7 +7,9 @@ export function ascensionGain(s, c) {
 export function ascend(s, c, createState, now) {
   const gain = ascensionGain(s, c);
   if (!gain) return false;
+  const previousHistory = structuredClone(s.chronicle);
   const next = createState(c, now);
+  next.chronicle = previousHistory;
   next.ascension = {
     ...structuredClone(s.ascension),
     count: Math.min(Number.MAX_SAFE_INTEGER, s.ascension.count + 1),

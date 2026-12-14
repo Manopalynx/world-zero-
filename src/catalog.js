@@ -19,6 +19,9 @@ export function assertCatalog(c) {
     "challenges",
     "policies",
     "priorities",
+    "disciplines",
+    "cosmetics",
+    "activities",
   ];
   for (const key of collections) {
     if (
@@ -90,7 +93,15 @@ export function assertCatalog(c) {
   }
   function effects(list = []) {
     for (const e of list) {
-      if (!["production", "click", "loyalty", "knowledge"].includes(e.stat))
+      if (
+        ![
+          "production",
+          "click",
+          "loyalty",
+          "knowledge",
+          "researchSpeed",
+        ].includes(e.stat)
+      )
         fail("effect stat");
       if (e.add !== undefined && !Number.isFinite(e.add))
         fail("effect addition");
@@ -133,6 +144,18 @@ export function assertCatalog(c) {
     checkBase(t);
     finite(t.cost, "research cost");
     effects(t.effects);
+    if (t.prerequisites && !Array.isArray(t.prerequisites))
+      fail("prerequisite list");
+    if (
+      t.capacity !== undefined &&
+      (!Number.isInteger(t.capacity) || t.capacity < 0 || t.capacity > 6)
+    )
+      fail("project capacity");
+    for (const id of t.prerequisites || [])
+      if (!has("research", id)) fail("cross-disciplinary prerequisite");
+    if (t.project) finite(t.project.work, "project work", true);
+    if (t.discipline && !c.disciplines.some((d) => d.id === t.discipline))
+      fail("research discipline");
     if (t.requires && !has("research", t.requires)) fail("research dependency");
     const seen = new Set([t.id]);
     let next = t.requires;
@@ -142,6 +165,17 @@ export function assertCatalog(c) {
       next = c.research.find((x) => x.id === next)?.requires;
     }
   });
+  const visit = (id, path = new Set()) => {
+    if (path.has(id)) fail("research branch cycle");
+    const t = c.research.find((t) => t.id === id);
+    const next = new Set([...path, id]);
+    for (const dep of [
+      ...(t.requires ? [t.requires] : []),
+      ...(t.prerequisites || []),
+    ])
+      visit(dep, next);
+  };
+  c.research.forEach((t) => visit(t.id));
   c.events.forEach((e) => {
     checkBase(e);
     rule(e.unlock);
@@ -155,6 +189,35 @@ export function assertCatalog(c) {
       effects(x.effects);
     });
   });
+  c.cosmetics.forEach((item) => {
+    checkBase(item);
+    finite(item.cost, "cosmetic cost", true);
+    finite(item.comfort, "comfort");
+    if (!["robe", "accessory", "bath", "drink"].includes(item.slot))
+      fail("cosmetic slot");
+  });
+  c.activities.forEach((activity) => {
+    checkBase(activity);
+    if (!["patterns", "circuits"].includes(activity.kind))
+      fail("activity kind");
+    finite(activity.cooldown, "activity cooldown", true);
+    finite(activity.reward.cap, "activity reward cap", true);
+    for (const [key, value] of Object.entries(activity.reward))
+      finite(value, "activity reward " + key);
+  });
+  if (
+    !Array.isArray(c.patterns) ||
+    !c.patterns.length ||
+    c.patterns.some(
+      (q) =>
+        !Array.isArray(q.answers) ||
+        q.answers.length < 2 ||
+        !Number.isInteger(q.correct) ||
+        q.correct < 0 ||
+        q.correct >= q.answers.length,
+    )
+  )
+    fail("scientific patterns");
   c.challenges.forEach((x) => {
     checkBase(x);
     if (!safeId(x.kind) || !Number.isInteger(x.target) || x.target < 1)

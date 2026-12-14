@@ -30,6 +30,19 @@ The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, d
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
+## Commission 003 · v0.5.0
+
+Five research disciplines and 24 new discoveries, manually funded laboratory projects, optional breakthroughs, four era palettes, inspectable infrastructure, an evolving chairman, pure Comfort cosmetics, two reasoning activities and an exportable civilisation chronicle. Existing corporate progress migrates to schema 5. Intelligence and ascension remain disabled.
+
+[Commission report, balancing and verification](docs/commission-003.md) · [Content authoring](docs/architecture.md)
+
+```sh
+npm run test:discovery
+npm run test:corporate
+npm run test:upgrade
+node scripts/simulate-discovery.js --write
+```
+
 ## Commission 002 · v0.4.0
 
 **Chalk Industries** is the fourth playable era, unlocked at 1 million lifetime resources. Five corporate buildings, independent laboratory knowledge, three developable departments, active/capability autonomy, spending reserves, research priorities, targeted construction, a founding philosophy, strategic investment proposals, residence upgrades and executive return briefings extend the published game.

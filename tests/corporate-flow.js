@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { fresh, SAVE_KEY } from "../src/engine.js";
 export async function corporateFlow(page, url, label = "corporate") {
   const state = fresh();
+  state.scientific.seenEras = [
+    "primitive",
+    "agriculture",
+    "industry",
+    "corporate",
+  ];
   state.money = state.total = 1e8;
   state.science = 1e7;
   state.events.soup = "share";

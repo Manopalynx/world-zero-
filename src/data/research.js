@@ -12,6 +12,7 @@ export const RESEARCH = [
         add: 2,
       },
     ],
+    discipline: "engineering",
   },
   {
     id: "embers",
@@ -28,6 +29,7 @@ export const RESEARCH = [
         multiply: 2,
       },
     ],
+    discipline: "engineering",
   },
   {
     id: "crops",
@@ -44,6 +46,7 @@ export const RESEARCH = [
         multiply: 1.5,
       },
     ],
+    discipline: "biology",
   },
   {
     id: "delegation",
@@ -53,6 +56,7 @@ export const RESEARCH = [
     icon: "settings",
     desc: "Unlock the Control Centre and automatic building purchases.",
     requires: "crops",
+    discipline: "economics",
   },
   {
     id: "steam",
@@ -69,6 +73,7 @@ export const RESEARCH = [
         multiply: 1.5,
       },
     ],
+    discipline: "engineering",
   },
   {
     id: "systems",
@@ -78,6 +83,7 @@ export const RESEARCH = [
     icon: "research",
     desc: "Unlock automatic research and routine story decisions.",
     requires: "delegation",
+    discipline: "computing",
   },
   {
     id: "corporate_charter",
@@ -91,6 +97,7 @@ export const RESEARCH = [
       gte: 1,
     },
     autonomy: 5,
+    discipline: "economics",
   },
   {
     id: "departmental_workflows",
@@ -105,6 +112,7 @@ export const RESEARCH = [
       gte: 1,
     },
     autonomy: 10,
+    discipline: "economics",
   },
   {
     id: "robotic_delegation",
@@ -131,5 +139,443 @@ export const RESEARCH = [
       ],
     },
     autonomy: 10,
+    discipline: "computing",
+  },
+  {
+    id: "stone_craft",
+    name: "A tool for making tools",
+    discipline: "engineering",
+    era: 0,
+    cost: 10,
+    prerequisites: ["tools"],
+    icon: "tool",
+    desc: "Better grips. +1 resource per gather. The stick is now a product line.",
+    effects: [
+      {
+        stat: "click",
+        add: 1,
+      },
+    ],
+  },
+  {
+    id: "botany",
+    name: "The floor is alive",
+    discipline: "biology",
+    era: 0,
+    cost: 8,
+    prerequisites: ["tools"],
+    icon: "sprout",
+    desc: "Unlock botanical field notes and a living garden inspection. Food is beginning to have a name.",
+  },
+  {
+    id: "barter",
+    name: "Two coconuts for one rock",
+    discipline: "economics",
+    era: 0,
+    cost: 12,
+    prerequisites: ["tools"],
+    icon: "resource",
+    desc: "Unlock the coconut flask and the first economic research branch. The rock remains overvalued.",
+  },
+  {
+    id: "observation",
+    name: "Actually looking at things",
+    discipline: "fundamental",
+    era: 0,
+    cost: 20,
+    prerequisites: ["embers"],
+    icon: "research",
+    desc: "Unlock the Pattern Observatory, an optional scientific reasoning activity. Observation is technically work.",
+  },
+  {
+    id: "irrigation",
+    name: "Water goes where we tell it",
+    discipline: "engineering",
+    era: 1,
+    cost: 70,
+    prerequisites: ["crops", "botany"],
+    icon: "tool",
+    desc: "Irrigation makes farms 10% more productive and adds visible channels to cultivated fields.",
+    effects: [
+      {
+        stat: "production",
+        buildings: ["farm"],
+        multiply: 1.1,
+      },
+    ],
+  },
+  {
+    id: "crop_rotation",
+    name: "Give the floor a day off",
+    discipline: "biology",
+    era: 1,
+    cost: 90,
+    prerequisites: ["irrigation", "botany"],
+    icon: "sprout",
+    desc: "Crop rotation improves farm output by a further 10%. The floor has negotiated a rota.",
+    effects: [
+      {
+        stat: "production",
+        buildings: ["farm"],
+        multiply: 1.1,
+      },
+    ],
+  },
+  {
+    id: "sanitation",
+    name: "Soup and sewage: different pipes",
+    discipline: "biology",
+    era: 1,
+    cost: 120,
+    prerequisites: ["crops"],
+    icon: "sprout",
+    desc: "Unlock the linen robe. Public hygiene is a discovery the bath strongly supports.",
+  },
+  {
+    id: "recordkeeping",
+    name: "Write it down, then delegate it",
+    discipline: "computing",
+    era: 1,
+    cost: 100,
+    prerequisites: ["barter", "stone_craft"],
+    icon: "bolt",
+    desc: "Connects trade and engineering to information processing. Unlocks the scientific notebook cosmetic.",
+  },
+  {
+    id: "logistics",
+    name: "Dinner with a delivery address",
+    discipline: "economics",
+    era: 1,
+    cost: 150,
+    prerequisites: ["recordkeeping", "delegation"],
+    icon: "resource",
+    desc: "Unlock visible supply routes and settlement delivery activity. Somebody else can carry the soup.",
+  },
+  {
+    id: "measurement",
+    name: "The stick has markings now",
+    discipline: "fundamental",
+    era: 1,
+    cost: 160,
+    prerequisites: ["observation", "irrigation"],
+    icon: "research",
+    desc: "Reliable measurement improves later laboratory project speed by 5%.",
+    effects: [
+      {
+        stat: "researchSpeed",
+        multiply: 1.05,
+      },
+    ],
+  },
+  {
+    id: "power_distribution",
+    name: "Electricity, to the correct places",
+    discipline: "engineering",
+    era: 2,
+    cost: 600,
+    prerequisites: ["steam", "logistics"],
+    icon: "tool",
+    desc: "Unlock the optional Circuit Workshop and visible industrial lighting. The bath gets a dedicated circuit.",
+  },
+  {
+    id: "precision_tools",
+    name: "Smaller mistakes, at scale",
+    discipline: "engineering",
+    era: 2,
+    cost: 1200,
+    prerequisites: ["measurement", "steam"],
+    icon: "tool",
+    desc: "Workshop and factory output +8%. Unlock the brass monocle.",
+    effects: [
+      {
+        stat: "production",
+        buildings: ["workshop", "factory"],
+        multiply: 1.08,
+      },
+    ],
+  },
+  {
+    id: "public_health",
+    name: "Keep the mammals mammaling",
+    discipline: "biology",
+    era: 2,
+    cost: 900,
+    prerequisites: ["sanitation", "measurement"],
+    icon: "sprout",
+    desc: "Establishes medicine and mammalian longevity as a scientific discipline. Unlocks the longevity research branch.",
+  },
+  {
+    id: "telegraphy",
+    name: "Send words instead of mammals",
+    discipline: "computing",
+    era: 2,
+    cost: 1400,
+    prerequisites: ["recordkeeping", "power_distribution"],
+    icon: "bolt",
+    desc: "Establishes the communications prerequisite for advanced computing. Deliveries no longer require a meeting.",
+  },
+  {
+    id: "accounting",
+    name: "Count the coconuts twice",
+    discipline: "economics",
+    era: 2,
+    cost: 1100,
+    prerequisites: ["barter", "recordkeeping"],
+    icon: "resource",
+    desc: "Unlock one-minute and five-minute production reserve presets in Empire. Counting the same coconut twice is not growth.",
+  },
+  {
+    id: "thermodynamics",
+    name: "The science of hot soup",
+    discipline: "fundamental",
+    era: 2,
+    cost: 1800,
+    prerequisites: ["measurement", "steam"],
+    icon: "research",
+    desc: "Fire and power-grid output +8%. Establishes the experimental path to modern science.",
+    effects: [
+      {
+        stat: "production",
+        buildings: ["fire", "grid"],
+        multiply: 1.08,
+      },
+    ],
+  },
+  {
+    id: "materials_science",
+    name: "Materials for an unreasonable future",
+    discipline: "engineering",
+    era: 3,
+    cost: 120000,
+    prerequisites: ["precision_tools", "thermodynamics"],
+    icon: "tool",
+    desc: "Advanced materials unlock glass laboratory structures; automated manufacturing +5%.",
+    project: {
+      work: 180,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+    effects: [
+      {
+        stat: "production",
+        buildings: ["automated_factory"],
+        multiply: 1.05,
+      },
+    ],
+  },
+  {
+    id: "genomics",
+    name: "A longer bath, biologically speaking",
+    discipline: "biology",
+    era: 3,
+    cost: 150000,
+    prerequisites: ["public_health", "crop_rotation"],
+    icon: "sprout",
+    desc: "Study mammalian longevity. Unlock the embroidered research robe. No immortality claims have passed peer review.",
+    project: {
+      work: 240,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+  },
+  {
+    id: "advanced_computing",
+    name: "Machines that process the paperwork",
+    discipline: "computing",
+    era: 3,
+    cost: 220000,
+    prerequisites: ["telegraphy", "materials_science"],
+    icon: "bolt",
+    desc: "Unlock one additional laboratory capacity unit. Establishes the computing foundation for machine learning.",
+    project: {
+      work: 300,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+    capacity: 1,
+  },
+  {
+    id: "operations_research",
+    name: "The mathematics of not doing it",
+    discipline: "economics",
+    era: 3,
+    cost: 180000,
+    prerequisites: ["accounting", "departmental_workflows"],
+    icon: "resource",
+    desc: "Add one laboratory capacity unit for parallel programmes. Departments discover that scheduling is also a science.",
+    project: {
+      work: 240,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+    capacity: 1,
+  },
+  {
+    id: "scientific_method",
+    name: "Have we tried checking?",
+    discipline: "fundamental",
+    era: 3,
+    cost: 160000,
+    prerequisites: ["thermodynamics", "observation"],
+    icon: "research",
+    desc: "Project speed +10% and an optional breakthrough about experimental practice.",
+    project: {
+      work: 180,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+    effects: [
+      {
+        stat: "researchSpeed",
+        multiply: 1.1,
+      },
+    ],
+  },
+  {
+    id: "information_theory",
+    name: "The soup-to-noise ratio",
+    discipline: "fundamental",
+    era: 3,
+    cost: 260000,
+    prerequisites: ["advanced_computing", "measurement"],
+    icon: "research",
+    desc: "An optional instrumentation breakthrough. Opens the theoretical path to learning systems.",
+    project: {
+      work: 360,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+  },
+  {
+    id: "machine_learning",
+    name: "Patterns without a mammal watching",
+    discipline: "computing",
+    era: 3,
+    cost: 400000,
+    prerequisites: ["advanced_computing", "information_theory", "genomics"],
+    icon: "bolt",
+    desc: "Independent knowledge +10%. Statistical tools learn patterns; a genuinely intelligent machine has not been created.",
+    project: {
+      work: 480,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+      ],
+    },
+    effects: [
+      {
+        stat: "knowledge",
+        multiply: 1.1,
+      },
+    ],
+  },
+  {
+    id: "intelligent_systems",
+    name: "A blueprint for an intelligent future",
+    discipline: "computing",
+    era: 3,
+    cost: 650000,
+    prerequisites: [
+      "machine_learning",
+      "operations_research",
+      "robotic_delegation",
+    ],
+    icon: "bolt",
+    desc: "Unlock the Intelligence Readiness Dossier. This is preparatory research; no intelligent agent or new era is activated.",
+    project: {
+      work: 720,
+    },
+    when: {
+      all: [
+        {
+          owned: "research_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 1,
+        },
+        {
+          all: [
+            {
+              department: "research",
+              gte: 2,
+            },
+            {
+              stat: "autonomy",
+              gte: 60,
+            },
+          ],
+        },
+      ],
+    },
   },
 ];
