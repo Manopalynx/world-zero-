@@ -834,7 +834,11 @@ setInterval(() => {
           .map((id) => RESEARCH.find((t) => t.id === id).name)
           .join(", "),
     );
-    if (view === "research" || view === "world") render();
+    if (
+      ["research", "world", "story"].includes(view) ||
+      (view === "empire" && ["chairman", "chronicle"].includes(empirePanel))
+    )
+      render();
   }
   const beforeProposals = JSON.stringify(s.corporate.proposals);
   executiveTick(s, Math.min(1, Math.max(0, elapsedSeconds)));

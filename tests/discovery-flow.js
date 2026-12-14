@@ -315,6 +315,28 @@ export async function discoveryFlow(page, url, label = "discovery") {
     1,
   );
   assert.ok(!returned.research.includes("advanced_computing"));
+  // A project completing while Story is already open must unlock its breakthrough,
+  // including when another executive decision was already pending.
+  const milestone = structuredClone(s);
+  delete milestone.events.founding;
+  assert.ok(e.research(milestone, "scientific_method"));
+  milestone.scientific.projects.scientific_method.progress = 177;
+  await seed(milestone);
+  await activate(page.locator('[data-view="story"]'));
+  await page
+    .locator(
+      '[data-event="experimental_breakthrough"][data-choice="replication"]',
+    )
+    .waitFor();
+  await activate(
+    page.locator(
+      '[data-event="experimental_breakthrough"][data-choice="replication"]',
+    ),
+  );
+  assert.match(
+    await page.locator('[data-story="experimental_breakthrough"]').innerText(),
+    /checking results/,
+  );
   // New transitions are non-blocking and skippable; old reached eras were not replayed above.
   const edge = e.fresh();
   edge.money = edge.total = 1499;
