@@ -4,6 +4,33 @@ export function meets(s, rule, c) {
   if (rule.all) return rule.all.every((r) => meets(s, r, c));
   if (rule.any) return rule.any.some((r) => meets(s, r, c));
   if (rule.not) return !meets(s, rule.not, c);
+  if (rule.conversation)
+    return (
+      s.experience?.conversations[rule.conversation]?.choice === rule.choice
+    );
+  if (rule.observation)
+    return (s.ai?.observations[rule.observation] || 0) >= rule.gte;
+  if (rule.signal) {
+    const h = s.statistics;
+    return (
+      {
+        decorated: !!s.experience?.residence.owned.length,
+        luxuryHeavy:
+          h?.spending.luxury > Math.max(1e6, (h?.spending.knowledge || 0) * 25),
+        researchNeglected:
+          !!h &&
+          s.played - h.since > 1800 &&
+          h.knowledge > 10000 &&
+          h.spending.knowledge < h.knowledge * 0.05 &&
+          !Object.keys(s.scientific.projects).length,
+        computeBlocked: s.ai?.programmes.some(
+          (p) =>
+            !["completed", "cancelled", "suspended"].includes(p.status) &&
+            /compute shortage/i.test(p.blocker),
+        ),
+      }[rule.signal] === true
+    );
+  }
   if (rule.research) return s.research.includes(rule.research);
   if (rule.event)
     return rule.choice

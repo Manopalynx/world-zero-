@@ -91,6 +91,10 @@ export async function intelligenceFlow(page, url, label = "intelligence") {
   await activate(page.locator('[data-ai-review="compute"]').first());
   assert.ok(await page.locator('[data-ai-authorise="compute"]').isDisabled());
   await activate(page.locator('[data-action="close-dialog"]').first());
+  await panel("automation");
+  await page.locator("#resource-reserve").fill("1000000");
+  await page.locator("#science-reserve").fill("100000");
+  await activate(page.locator('[data-corporate="save-reserves"]'));
   await activate(page.locator('[data-view="build"]'));
   await activate(page.locator('[data-buy="intelligence_directorate"]'));
   await panel("directorate");

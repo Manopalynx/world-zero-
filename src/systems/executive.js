@@ -1,3 +1,4 @@
+import { spend } from "./statistics.js";
 import { pendingEvents } from "./story.js";
 import { meets } from "./rules.js";
 import { autonomy } from "./organisation.js";
@@ -52,6 +53,7 @@ export function resolveProposal(s, id, action, c) {
     if (!eligibleProposals(s, c).some((p) => p.id === id) || s.money < p.cost)
       return false;
     s.money -= p.cost;
+    spend(s, "investments", p.cost);
     record.status = "approved";
     for (const other of c.corporate.proposals)
       if (
@@ -82,12 +84,20 @@ export function upgradeResidence(s, c) {
   )
     return false;
   s.money -= def.cost;
+  spend(s, "luxury", def.cost);
   s.corporate.residence++;
   return true;
 }
 export function briefing(s, earnings, c) {
   return {
     ...earnings,
+    commentary: s.ai.active
+      ? earnings.seconds >= 7200
+        ? "Welcome back, Chairman. The civilisation continued within your authorisations. I hope your absence involved something more interesting than supervising it."
+        : earnings.ai?.programmes.length
+          ? "Authorised objectives completed. Actual work, with receipts. You may enjoy that sentence from the bath."
+          : "Your production has been counted. Any blocked work remains waiting for your direction; I have not improvised permission."
+      : null,
     pendingEvents: pendingEvents(s, c).map((e) => e.title),
     proposals: (c.corporate?.proposals || [])
       .filter((p) =>

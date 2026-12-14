@@ -1,3 +1,4 @@
+import { spend, add } from "./statistics.js";
 import {
   activationRequirements,
   planetaryRequirements,
@@ -5,6 +6,7 @@ import {
   computeDemand,
   plan,
   recommendations,
+  reviewSignature,
 } from "./planner.js";
 import { terminal, MAX_BUDGET } from "./intelligence-state.js";
 import { autonomy } from "./organisation.js";
@@ -45,7 +47,7 @@ export function chat(s, c) {
   const candidates = [
     "history",
     "purpose",
-    ...(s.ai.observations.curiosity ? "curiosity" : []),
+    ...(s.ai.observations.curiosity ? ["curiosity"] : []),
     "idle",
   ];
   const pool = c.intelligence.dialogue
@@ -153,6 +155,8 @@ export function setAuthority(s, level, c) {
 }
 const funds = () => ({ money: 0, science: 0 });
 export function approve(s, id, options = {}, c) {
+  if (options.expected && options.expected !== reviewSignature(s, id, c))
+    return false;
   const proposal = plan(s, id, c);
   refreshAuthority(s, c);
   if (!proposal || proposal.blocker || s.ai.authority < 1) return false;
@@ -518,9 +522,11 @@ function execute(s, p, t, c) {
     scientific: structuredClone(s.scientific),
   };
   let success = false;
-  if (t.type === "build") success = buy(shadow, t.id, c);
-  if (t.type === "research") success = start(shadow, t.id, c);
+  if (t.type === "build") success = buy(shadow, t.id, c, "ai");
+  if (t.type === "research") success = start(shadow, t.id, c, "ai");
   if (t.type === "integrate") {
+    spend(s, "programmes", t.money);
+    spend(s, "knowledge", t.science);
     shadow.money -= t.money;
     shadow.science -= t.science;
     success = true;
@@ -577,6 +583,7 @@ function complete(s, p, c) {
       c.intelligence.programmes.find((t) => t.id === p.template).name,
     );
   } else if (actual) {
+    if (s.statistics) add(s.statistics, "programmes", 1);
     s.ai.stats.completed = Math.min(1e9, s.ai.stats.completed + 1);
     record(
       s,
@@ -688,6 +695,18 @@ export function pulse(s, c) {
   } else s.ai.stats.saturationSeconds = 0;
 }
 export function reactDecision(s, id, c) {
+  if (
+    s.ai.active &&
+    ["thermostat", "coconut_audit", "quiet_day"].includes(id)
+  ) {
+    const choice = c.events
+      .find((e) => e.id === id)
+      ?.choices.find((x) => x.id === s.events[id]);
+    if (choice) {
+      message(s, choice.desc);
+      s.ai.lastSpoke = s.played;
+    }
+  }
   if (s.ai.active && id === "project_mammal") {
     const choice = c.events
       .find((e) => e.id === id)

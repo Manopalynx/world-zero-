@@ -1,3 +1,4 @@
+import { executiveFlow } from "./executive-flow.js";
 import { intelligenceFlow } from "./intelligence-flow.js";
 import { discoveryFlow } from "./discovery-flow.js";
 import { corporateFlow } from "./corporate-flow.js";
@@ -110,6 +111,13 @@ try {
         page,
         "http://127.0.0.1:3000",
         "webkit-intelligence-" + model.replaceAll(" ", "-"),
+      );
+    assert.deepEqual(errors, []);
+    if (!process.env.TEST_URL)
+      await executiveFlow(
+        page,
+        "http://127.0.0.1:3000",
+        "webkit-executive-" + model.replaceAll(" ", "-"),
       );
     assert.deepEqual(errors, []);
     await context.close();

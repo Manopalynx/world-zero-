@@ -1,5 +1,12 @@
-const CACHE = "mammal-v6.0.0";
+const CACHE = "mammal-v7.0.0";
 const ASSETS = [
+  "./executive.css",
+  "./src/audio.js",
+  "./src/executive-ui.js",
+  "./src/data/experience.js",
+  "./src/systems/experience.js",
+  "./src/systems/construction.js",
+  "./src/systems/statistics.js",
   "./",
   "./discovery.css",
   "./eras.css",

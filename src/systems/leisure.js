@@ -1,3 +1,5 @@
+import { residenceComfort } from "./experience.js";
+import { spend, income } from "./statistics.js";
 import { available } from "./progression.js";
 import { record } from "./history.js";
 import { rate, knowledgeRate, earn } from "./economy.js";
@@ -11,6 +13,7 @@ export const activitiesDefaults = () => ({
   feedback: "",
 });
 export const comfort = (s, c) =>
+  residenceComfort(s) +
   ([0, 25, 60][s.corporate.residence] || 0) +
   c.buildings.reduce((n, b) => n + (b.comfort || 0) * (s.owned[b.id] || 0), 0) +
   (c.cosmetics || [])
@@ -25,6 +28,7 @@ export function buyCosmetic(s, id, c) {
   )
     return false;
   s.money -= item.cost;
+  spend(s, "luxury", item.cost);
   s.chairman.owned.push(id);
   s.chairman.equipped[item.slot] = id;
   record(s, "comfort", id, "Acquired " + item.name, item.desc);
@@ -103,6 +107,7 @@ export function activityMove(s, value, c) {
     const before = s.science;
     s.science = Math.min(c.economy.cap, s.science + amount);
     amount = s.science - before;
+    income(s, 0, amount);
   } else {
     amount = Math.min(
       reward.cap,

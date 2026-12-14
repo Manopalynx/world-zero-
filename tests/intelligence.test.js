@@ -307,7 +307,7 @@ test("v5 migration retains all existing history, customisation and policies with
     cosmetics = structuredClone(old.chairman);
   const r = e.decodeSave(old);
   assert.ok(r.ok);
-  assert.equal(r.state.version, 6);
+  assert.equal(r.state.version, 7);
   assert.equal(r.state.ai.active, false);
   assert.deepEqual(r.state.chronicle, history);
   assert.deepEqual(r.state.chairman, cosmetics);

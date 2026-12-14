@@ -33,6 +33,7 @@ export async function corporateFlow(page, url, label = "corporate") {
     /Management manages management/,
   );
   await page.locator('[data-view="empire"]').click();
+  await page.locator('[data-panel="automation"]').click();
   await page.locator('[data-develop="operations"]').click();
   await page.locator('[data-view="research"]').click();
   for (const id of ["corporate_charter", "departmental_workflows"])

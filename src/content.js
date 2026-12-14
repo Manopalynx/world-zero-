@@ -1,4 +1,10 @@
 import {
+  DECOR,
+  CONVERSATIONS,
+  EXPERIENCE_EVENTS,
+  EXECUTIVE_DIALOGUE,
+} from "./data/experience.js";
+import {
   PURPOSES,
   AUTHORITIES,
   INTELLIGENCE_BUILDINGS,
@@ -31,7 +37,7 @@ import {
 } from "./data/config.js";
 const BUILDINGS = [...BASE_BUILDINGS, ...INTELLIGENCE_BUILDINGS];
 const RESEARCH = [...BASE_RESEARCH, ...INTELLIGENCE_RESEARCH];
-const EVENTS = [...BASE_EVENTS, ...INTELLIGENCE_EVENTS];
+const EVENTS = [...BASE_EVENTS, ...INTELLIGENCE_EVENTS, ...EXPERIENCE_EVENTS];
 const ACHIEVEMENTS = [...BASE_ACHIEVEMENTS, ...INTELLIGENCE_ACHIEVEMENTS];
 export {
   DISCIPLINES,
@@ -53,7 +59,7 @@ export {
   WORLD,
 };
 export const CATALOG = {
-  revision: 4,
+  revision: 5,
   eras: ERAS,
   buildings: BUILDINGS,
   research: RESEARCH,
@@ -73,7 +79,8 @@ export const CATALOG = {
     purposes: PURPOSES,
     authorities: AUTHORITIES,
     programmes: PROGRAMMES,
-    dialogue: AI_DIALOGUE,
+    dialogue: [...AI_DIALOGUE, ...EXECUTIVE_DIALOGUE],
   },
+  experience: { decor: DECOR, conversations: CONVERSATIONS },
   world: WORLD,
 };

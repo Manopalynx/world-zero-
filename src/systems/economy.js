@@ -1,3 +1,5 @@
+import { income, spend, sampleStep } from "./statistics.js";
+import { autonomy } from "./organisation.js";
 import { projectRates, finish } from "./science.js";
 import { synchronise } from "./history.js";
 import { eraIndex } from "./progression.js";
@@ -28,17 +30,20 @@ export const knowledgeRate = (s, c) =>
 export const power = (s, c) => modified(s, c, "click", c.economy.baseClick);
 export const loyalty = (s, c) =>
   Math.max(0, Math.min(100, modified(s, c, "loyalty", c.economy.baseLoyalty)));
-export function earn(s, n, c) {
+export function earn(s, n, c, source = "other", portions = null) {
   if (Number.isFinite(n) && n > 0) {
+    const before = s.money,
+      knowledgeBefore = s.science;
     s.money = Math.min(c.economy.cap, s.money + n);
     s.total = Math.min(c.economy.cap, s.total + n);
     s.science = Math.min(
       c.economy.cap,
       s.science + n * c.economy.researchPerResource,
     );
+    income(s, s.money - before, s.science - knowledgeBefore, source, portions);
   }
 }
-export function buy(s, id, c) {
+export function buy(s, id, c, origin = "manual") {
   const b = c.buildings.find((b) => b.id === id);
   if (
     !available(s, b, c) ||
@@ -46,7 +51,10 @@ export function buy(s, id, c) {
     s.money < cost(s, id, c)
   )
     return false;
-  s.money -= cost(s, id, c);
+  const price = cost(s, id, c);
+  s.money -= price;
+  spend(s, b.comfort ? "luxury" : "construction", price);
+  if (s.statistics) s.statistics.purchases[origin]++;
   s.owned[id] = (s.owned[id] || 0) + 1;
   return true;
 }
@@ -61,7 +69,10 @@ export function tick(s, seconds, c) {
   const completed = [];
   while (remaining > 1e-8) {
     const rates = projectRates(s, c);
-    let step = remaining;
+    let step = Math.min(
+      remaining,
+      Math.max(0, (s.statistics?.nextAt ?? Infinity) - s.played),
+    );
     const priorEra = eraIndex(s, c);
     const next = c.eras[priorEra + 1],
       production = rate(s, c);
@@ -84,14 +95,18 @@ export function tick(s, seconds, c) {
           ),
         );
       }
-    const resourceAmount = rate(s, c) * step,
+    const portions = [0, 0, 0, 0, 0];
+    for (const b of c.buildings)
+      portions[b.era] += unitRate(s, b, c) * (s.owned[b.id] || 0);
+    const resourceAmount = production * step,
       knowledgeAmount = knowledgeRate(s, c) * step;
     const before = s.money,
       scienceBefore = s.science;
-    earn(s, resourceAmount, c);
+    earn(s, resourceAmount, c, "production", portions);
     resources += s.money - before;
     const laboratoryBefore = s.science;
     s.science = Math.min(c.economy.cap, s.science + knowledgeAmount);
+    income(s, 0, s.science - laboratoryBefore);
     knowledge += s.science - laboratoryBefore;
     research += s.science - scienceBefore;
     s.played = Math.min(c.economy.cap, s.played + step);
@@ -105,6 +120,14 @@ export function tick(s, seconds, c) {
         finished++;
       }
     }
+    sampleStep(
+      s,
+      step,
+      priorEra,
+      production,
+      knowledgeRate(s, c) + production * c.economy.researchPerResource,
+      autonomy(s, c).active,
+    );
     synchronise(s, c);
     remaining -= step;
     if (step < 1e-8 && !finished && eraIndex(s, c) === priorEra) break;

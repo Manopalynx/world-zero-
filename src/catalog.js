@@ -38,6 +38,37 @@ export function assertCatalog(c) {
     !c.priorities.length
   )
     fail("revision / initial era / priority");
+  if (
+    !c.experience ||
+    !Array.isArray(c.experience.decor) ||
+    !Array.isArray(c.experience.conversations)
+  )
+    fail("experience registry");
+  for (const [key, items] of Object.entries(c.experience)) {
+    if (
+      !Array.isArray(items) ||
+      new Set(items.map((x) => x.id)).size !== items.length ||
+      items.some((x) => !safeId(x.id))
+    )
+      fail("experience IDs: " + key);
+  }
+  for (const t of c.experience.conversations) {
+    if (
+      typeof t.title !== "string" ||
+      typeof t.intro !== "string" ||
+      !Array.isArray(t.choices) ||
+      !t.choices.length ||
+      new Set(t.choices.map((x) => x[0])).size !== t.choices.length ||
+      t.choices.some(
+        (x) =>
+          !Array.isArray(x) ||
+          x.length !== 3 ||
+          !safeId(x[0]) ||
+          x.some((v) => typeof v !== "string"),
+      )
+    )
+      fail("conversation choices");
+  }
   const has = (key, id) => c[key].some((x) => x.id === id);
   function rule(r) {
     if (!r) return;
@@ -49,6 +80,44 @@ export function assertCatalog(c) {
     }
     if (r.not) {
       rule(r.not);
+      return;
+    }
+    if (r.conversation) {
+      if (
+        !c.experience.conversations.some(
+          (t) =>
+            t.id === r.conversation && t.choices.some((x) => x[0] === r.choice),
+        )
+      )
+        fail("conversation condition");
+      return;
+    }
+    if (r.observation) {
+      if (
+        ![
+          "manual",
+          "curiosity",
+          "luxury",
+          "expansion",
+          "delegated",
+          "approved",
+          "rejected",
+        ].includes(r.observation)
+      )
+        fail("observation condition");
+      finite(r.gte, "observation threshold");
+      return;
+    }
+    if (r.signal) {
+      if (
+        ![
+          "decorated",
+          "luxuryHeavy",
+          "researchNeglected",
+          "computeBlocked",
+        ].includes(r.signal)
+      )
+        fail("executive signal");
       return;
     }
     if (r.research) {
@@ -129,6 +198,25 @@ export function assertCatalog(c) {
       fail("era reference");
     rule(d.when);
   };
+  for (const d of c.experience.decor) {
+    checkBase(d);
+    finite(d.cost, "decoration price", true);
+    finite(d.comfort, "decoration comfort");
+    if (
+      ![
+        "hearth",
+        "plant",
+        "garden",
+        "bath",
+        "aquarium",
+        "coconut",
+        "seat",
+        "telescope",
+        "artefact",
+      ].includes(d.kind)
+    )
+      fail("decoration artwork");
+  }
   c.eras.forEach((e) => {
     if (!e.future) rule(e.unlock);
   });

@@ -1,3 +1,9 @@
+import * as construction from "./systems/construction.js";
+import * as experience from "./systems/experience.js";
+import {
+  statisticsReport as reportStatistics,
+  add,
+} from "./systems/statistics.js";
 import * as intelligence from "./systems/intelligence.js";
 import * as planner from "./systems/planner.js";
 import * as simulation from "./systems/simulation.js";
@@ -53,11 +59,18 @@ export function createEngine(c = CATALOG) {
     loyalty: (s) => economy.loyalty(s, c),
     earn: (s, n) => economy.earn(s, n, c),
     buy: (s, id) => economy.buy(s, id, c),
+    quote: (s, id, quantity) => construction.quote(s, id, quantity, c),
+    buyMany: (s, id, quantity) => construction.buyMany(s, id, quantity, c),
+    buyDecor: (s, id) => experience.buyDecor(s, id, c),
+    customise: experience.customise,
+    converse: experience.converse,
+    statisticsReport: reportStatistics,
     tick: (s, seconds) => simulation.advance(s, seconds, c),
     offline: (s, now = Date.now()) => simulation.offline(s, now, c),
     gather(s, now = Date.now()) {
       const n = economy.power(s, c);
-      economy.earn(s, n, c);
+      economy.earn(s, n, c, "manual");
+      add(s.statistics, "manualActions", 1);
       s.taps = Math.min(Number.MAX_SAFE_INTEGER, s.taps + 1);
       return n;
     },
@@ -72,6 +85,7 @@ export function createEngine(c = CATALOG) {
       intelligence.activate(s, name, purpose, c),
     compute: (s) => planner.computeState(s, c),
     aiPlan: (s, id) => planner.plan(s, id, c),
+    aiQuote: (s, id) => planner.reviewSignature(s, id, c),
     aiRecommendations: (s) => planner.recommendations(s, c),
     aiAuthority: (s, level) => intelligence.setAuthority(s, level, c),
     aiRefresh: (s) => intelligence.refreshAuthority(s, c),
@@ -132,6 +146,9 @@ export function createEngine(c = CATALOG) {
     "automate",
     "awards",
     "buyCosmetic",
+    "buyDecor",
+    "buyMany",
+    "converse",
     "activityMove",
     "ascend",
   ]) {
@@ -147,6 +164,23 @@ export function createEngine(c = CATALOG) {
         if (key === "choose")
           intelligence.reactDecision(s, args[1] || c.events[0]?.id, c);
         if (key === "research") intelligence.bump(s, "curiosity");
+        if (key === "buyMany") {
+          const b = c.buildings.find((b) => b.id === args[0]);
+          intelligence.bump(
+            s,
+            b.comfort ? "luxury" : "expansion",
+            b.comfort ? result.spent : result.count,
+          );
+          if (b.comfort) intelligence.say(s, "luxury", c);
+        }
+        if (key === "buyDecor") {
+          intelligence.bump(
+            s,
+            "luxury",
+            c.experience.decor.find((d) => d.id === args[0]).cost,
+          );
+          intelligence.say(s, "luxury", c);
+        }
         if (key === "buyCosmetic") {
           intelligence.bump(
             s,
@@ -173,10 +207,17 @@ export function createEngine(c = CATALOG) {
 }
 export const engine = createEngine();
 export const {
+  quote,
+  buyMany,
+  buyDecor,
+  customise,
+  converse,
+  statisticsReport,
   aiRequirements,
   activateAI,
   compute,
   aiPlan,
+  aiQuote,
   aiRecommendations,
   aiAuthority,
   aiRefresh,

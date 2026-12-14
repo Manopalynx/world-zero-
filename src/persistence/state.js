@@ -1,3 +1,5 @@
+import { experienceDefaults, validExperience } from "../systems/experience.js";
+import { statisticsDefaults, validStatistics } from "../systems/statistics.js";
 import { aiDefaults, validAI } from "../systems/intelligence-state.js";
 import { scientificDefaults } from "../systems/science.js";
 import { chairmanDefaults, activitiesDefaults } from "../systems/leisure.js";
@@ -8,13 +10,15 @@ import {
   corporateDefaults,
   DEPARTMENT_IDS,
 } from "../systems/organisation.js";
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export const SAVE_KEY = "world-zero-mammal";
 export const LEGACY_KEYS = ["world-zero-mammal-v2", "world-zero-mammal-v1"];
 export function fresh(c, now = Date.now()) {
   return {
     version: SAVE_VERSION,
     contentVersion: c.revision,
+    experience: experienceDefaults(),
+    statistics: statisticsDefaults(),
     ai: aiDefaults(),
     scientific: scientificDefaults(),
     chairman: chairmanDefaults(),
@@ -317,13 +321,19 @@ export function valid(s, c) {
     )
   )
     return false;
-  return validAI(s.ai, c, num, s.played);
+  return (
+    validAI(s.ai, c, num, s.played) &&
+    validExperience(s.experience, s) &&
+    validStatistics(s.statistics, s)
+  );
 }
 export function normalise(s, c) {
   const n = fresh(c, s.last);
   for (const key of ["money", "total", "taps", "science", "played", "priority"])
     n[key] = s[key];
   Object.assign(n.owned, s.owned);
+  n.experience = structuredClone(s.experience);
+  n.statistics = structuredClone(s.statistics);
   n.ai = structuredClone(s.ai);
   n.corporate = structuredClone(s.corporate);
   n.scientific = structuredClone(s.scientific);
@@ -382,6 +392,7 @@ export function migrateV2(old, c) {
     completed: old.frenzies,
     lastStarted: old.lastFrenzy || null,
   };
+  n.statistics = statisticsDefaults(n);
   seedHistory(n, c);
   return valid(n, c) ? normalise(n, c) : null;
 }
@@ -409,6 +420,7 @@ export function migrateV1(old, c) {
   if (old.tech[2]) s.research.push("delegation");
   if (old.choice !== null)
     s.events.soup = ["share", "monetise", "mine"][old.choice];
+  s.statistics = statisticsDefaults(s);
   seedHistory(s, c);
   return valid(s, c) ? s : null;
 }
@@ -418,21 +430,23 @@ export function decodeSave(input, c) {
     if (old?.version > SAVE_VERSION)
       return { ok: false, error: "This save comes from a newer game version." };
     const state =
-      old?.version === 5
-        ? migrateV5(old, c)
-        : old?.version === 4
-          ? migrateV4(old, c)
-          : old?.version === 3
-            ? migrateV3(old, c)
-            : old?.version === SAVE_VERSION
-              ? valid(old, c)
-                ? normalise(old, c)
-                : null
-              : old?.version === 2
-                ? migrateV2(old, c)
-                : old?.version === undefined
-                  ? migrateV1(old, c)
-                  : null;
+      old?.version === 6
+        ? migrateV6(old, c)
+        : old?.version === 5
+          ? migrateV5(old, c)
+          : old?.version === 4
+            ? migrateV4(old, c)
+            : old?.version === 3
+              ? migrateV3(old, c)
+              : old?.version === SAVE_VERSION
+                ? valid(old, c)
+                  ? normalise(old, c)
+                  : null
+                : old?.version === 2
+                  ? migrateV2(old, c)
+                  : old?.version === undefined
+                    ? migrateV1(old, c)
+                    : null;
     return state
       ? {
           ok: true,
@@ -476,5 +490,15 @@ export function migrateV4(old, c) {
 
 export function migrateV5(old, c) {
   const upgraded = { ...old, version: 6, ai: aiDefaults() };
+  return migrateV6(upgraded, c);
+}
+
+export function migrateV6(old, c) {
+  const upgraded = {
+    ...old,
+    version: 7,
+    experience: experienceDefaults(),
+    statistics: statisticsDefaults(old),
+  };
   return valid(upgraded, c) ? normalise(upgraded, c) : null;
 }
