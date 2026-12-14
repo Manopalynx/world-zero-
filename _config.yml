@@ -1,0 +1,12 @@
+# Keep the existing GitHub Pages source: main, repository root.
+# Jekyll copies the modular static game without any template processing.
+exclude:
+  - node_modules
+  - scripts
+  - tests
+  - test-results
+  - docs
+  - README.md
+  - package.json
+  - package-lock.json
+  - playwright-report

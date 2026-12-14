@@ -5,8 +5,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#141b18",
-  "theme_color": "#19231e",
+  "background_color": "#f5f4ee",
+  "theme_color": "#233c33",
+  "description": "From primordial soup to unlimited power.",
   "icons": [
     {
       "src": "icon.svg",
