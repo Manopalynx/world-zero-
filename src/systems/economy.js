@@ -62,7 +62,8 @@ export function tick(s, seconds, c) {
   while (remaining > 1e-8) {
     const rates = projectRates(s, c);
     let step = remaining;
-    const next = c.eras[eraIndex(s, c) + 1],
+    const priorEra = eraIndex(s, c);
+    const next = c.eras[priorEra + 1],
       production = rate(s, c);
     if (
       next &&
@@ -106,7 +107,7 @@ export function tick(s, seconds, c) {
     }
     synchronise(s, c);
     remaining -= step;
-    if (step < 1e-8 && !finished) break;
+    if (step < 1e-8 && !finished && eraIndex(s, c) === priorEra) break;
   }
   return { reward: resources, knowledge, research, completed };
 }

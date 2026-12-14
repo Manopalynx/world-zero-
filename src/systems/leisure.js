@@ -99,13 +99,17 @@ export function activityMove(s, value, c) {
       reward.cap,
       Math.max(reward.science, knowledgeRate(s, c) * reward.knowledgeSeconds),
     );
+    const before = s.science;
     s.science = Math.min(c.economy.cap, s.science + amount);
+    amount = s.science - before;
   } else {
     amount = Math.min(
       reward.cap,
       Math.max(reward.resources, rate(s, c) * reward.productionSeconds),
     );
+    const before = s.money;
     earn(s, amount, c);
+    amount = s.money - before;
   }
   const old = s.activities.records[def.id]?.completed || 0;
   s.activities.records[def.id] = {

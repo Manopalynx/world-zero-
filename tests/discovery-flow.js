@@ -132,6 +132,7 @@ export async function discoveryFlow(page, url, label = "discovery") {
       1;
   s.owned.farm = 2;
   s.owned.grid = 1;
+  s.owned.bath = 1;
   for (const d of Object.values(s.corporate.departments)) {
     d.level = 2;
     d.active = true;
@@ -168,6 +169,17 @@ export async function discoveryFlow(page, url, label = "discovery") {
     path: `test-results/${label}-campus.png`,
     fullPage: true,
   });
+  await activate(
+    page.locator('[data-world-building="grid"] .world-hit').nth(1),
+  );
+  assert.match(
+    await page.locator("#dialog").innerText(),
+    /Municipal power grid/,
+  );
+  await activate(page.locator('[data-action="close-dialog"]').first());
+  await activate(page.locator('[data-world-building="bath"]').first());
+  assert.match(await page.locator("#dialog").innerText(), /Sacred soup spring/);
+  await activate(page.locator('[data-action="close-dialog"]').first());
   await activate(page.locator('[data-world-building="research_lab"]').first());
   assert.match(
     await page.locator("#dialog").innerText(),

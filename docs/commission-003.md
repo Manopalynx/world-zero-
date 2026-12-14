@@ -86,7 +86,7 @@ Schema **5**, content revision **3**, release/cache **0.5.0** (`mammal-v5.0.0`).
 
 Release verification covers:
 
-- **56 engine tests:** old economics/migrations plus research prerequisites, exact scheduling, split/long intervals, capacity, focus conservation, offline limits, duplicate prevention, reserve/automation boundaries, Comfort independence, puzzle persistence/solvability, factual history and migration baselines.
+- **57 engine tests:** old economics/migrations plus research prerequisites, exact scheduling, split/long intervals, capacity, focus conservation, offline limits, duplicate prevention, reserve/automation boundaries, Comfort independence, puzzle persistence/solvability, factual history and migration baselines.
 - **Chromium:** existing gameplay/corporate flows plus all four palettes, contrast, funded projects, controls, map keyboard inspection, world interactions, cosmetics, chronicle downloads, both new activities, offline completion and skippable transitions at desktop, 390px and 320px.
 - **WebKit:** iPhone SE, iPhone 13 and landscape profiles, including touch activation of the new world and scientific controls. Executed in GitHub Actions with required OS dependencies; this Cloud host lacks WebKit's GTK/input libraries.
 - **Cached upgrades:** warm published shells `9e290e8` (v2), `0665cdf` (v3), `40467c6` (v4) upgrade, preserve progress and reboot offline.

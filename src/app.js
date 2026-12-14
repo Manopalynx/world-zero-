@@ -577,7 +577,7 @@ document.addEventListener("click", (event) => {
   }
   if (b.hasAttribute("data-abandon-activity")) {
     s.activities.active = null;
-    s.activities.feedback = "Investigation paused safely. No resources lost.";
+    s.activities.feedback = "Investigation left safely. No resources lost.";
     changed = true;
     render();
   }

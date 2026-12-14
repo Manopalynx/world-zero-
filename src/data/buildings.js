@@ -47,6 +47,13 @@ export const BUILDINGS = [
         kind: "spring",
         x: 530,
         y: 380,
+        when: { not: { stat: "residence", gte: 1 } },
+      },
+      {
+        kind: "spring",
+        x: 660,
+        y: 430,
+        when: { stat: "residence", gte: 1 },
       },
     ],
   },

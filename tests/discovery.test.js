@@ -290,6 +290,9 @@ test("cross-disciplinary cycles are rejected and offline reports honour stock ca
   assert.equal(report.reward, 0);
   assert.equal(report.research, 0);
   assert.equal(report.knowledge, 0);
+  e.startActivity(s, "patterns");
+  for (let i = 0; i < 3; i++) e.activityMove(s, e.activityQuestion(s).correct);
+  assert.match(s.activities.feedback, /\+0 knowledge/);
 });
 test("migration does not manufacture newly reached autonomy milestones from existing delegation", () => {
   const old = laboratory();
@@ -306,4 +309,15 @@ test("migration does not manufacture newly reached autonomy milestones from exis
   assert.ok(
     migrated.state.chronicle.every((entry) => entry.kind !== "autonomy"),
   );
+});
+test("a fractional era boundary never discards the remainder of an offline interval", () => {
+  const s = e.fresh(100000);
+  s.money = s.total = 1500 - 1e-10;
+  s.owned.fire = 1;
+  const expected = s.money + 30;
+  const report = e.offline(s, 160000);
+  assert.equal(e.era(s), 1);
+  assert.ok(Math.abs(s.money - expected) < 1e-8);
+  assert.ok(Math.abs(s.played - 60) < 1e-8);
+  assert.ok(Math.abs(report.reward - 30) < 1e-8);
 });
