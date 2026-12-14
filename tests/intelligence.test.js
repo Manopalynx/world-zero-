@@ -476,3 +476,24 @@ test("R&D-sponsored construction still requires the Operations department to be 
   e.tick(s, 45);
   assert.equal(s.owned.biological_institute, 1);
 });
+test("Executive coordination replaces legacy policy toggles for Autonomy without enabling ordinary spending", () => {
+  const s = director();
+  s.ai.stats.completed = 5;
+  s.research.push("executive_coordination", "standing_objectives");
+  s.owned.data_centre = 2;
+  e.aiAuthority(s, 3);
+  for (const id of Object.keys(s.policies)) s.policies[id] = false;
+  assert.equal(e.autonomy(s).active, 100);
+  const owned = structuredClone(s.owned);
+  e.automate(s);
+  assert.deepEqual(s.owned, owned);
+  const p = e.aiApprove(s, "compute");
+  e.tick(s, 45);
+  assert.equal(p.status, "completed");
+  s.corporate.departments.operations.active = false;
+  assert.ok(e.autonomy(s).active < 90);
+  s.corporate.departments.operations.active = true;
+  e.aiAuthority(s, 0);
+  assert.equal(e.autonomy(s).active, 0);
+  assert.ok(Object.values(s.policies).every((value) => value === false));
+});
