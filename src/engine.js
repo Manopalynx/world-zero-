@@ -285,7 +285,12 @@ export const {
   buyAscension,
 } = engine;
 export const fmt = (n) =>
-  new Intl.NumberFormat("en", {
-    notation: n >= 10000 ? "compact" : "standard",
-    maximumFractionDigits: n < 10 ? 1 : 0,
-  }).format(n);
+  Number.isFinite(n) && n >= 1e15
+    ? n
+        .toExponential(2)
+        .replace(/\.?0+e/, "e")
+        .replace("e+", "e")
+    : new Intl.NumberFormat("en", {
+        notation: n >= 10000 ? "compact" : "standard",
+        maximumFractionDigits: n < 10 ? 1 : 0,
+      }).format(n);

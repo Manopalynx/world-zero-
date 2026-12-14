@@ -246,8 +246,8 @@ function render() {
   sound.apply();
   const e = era(s);
   applyEraTheme(e);
-  document.body.dataset.view = view;
-  document.body.dataset.panel = empirePanel;
+  document.body.dataset.currentScreen = view;
+  document.body.dataset.currentPanel = empirePanel;
   const d = ERAS[e],
     h =
       view === "world"

@@ -243,6 +243,26 @@ export async function executiveFlow(page, url, label = "executive") {
   await panel("dashboard");
   await noOverflow();
   await page.context().setOffline(false);
+  const huge = await saved();
+  huge.money = huge.total = huge.science = 1e100;
+  huge.owned.data_centre = 10000;
+  await page.goto(url + "/seed");
+  await page.evaluate(
+    ({ s, key }) => {
+      s.last = Date.now();
+      localStorage.setItem(key, JSON.stringify(s));
+    },
+    { s: huge, key: SAVE_KEY },
+  );
+  await page.goto(url);
+  await page.locator("#gather").waitFor();
+  await noOverflow();
+  assert.equal(
+    await page
+      .locator('#persistent-resources [data-ledger="money"]')
+      .innerText(),
+    "1e100",
+  );
   console.log(
     label +
       ": migration, programmes, persistent resources, filters, bulk, dashboard, residence, conversations, statistics, audio and offline reboot passed.",

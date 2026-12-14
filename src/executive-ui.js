@@ -33,7 +33,7 @@ export function resourceDock(s, dialog = false) {
     dialog
       ? `<div class="resource-indicator"><small>${label}</small><strong data-ledger="${id}"></strong><span data-ledger="${id}-note"></span></div>`
       : `<button class="resource-indicator" data-resource="${id}" aria-label="Inspect ${label.toLowerCase()}"><small>${label}</small><strong data-ledger="${id}"></strong><span data-ledger="${id}-note"></span></button>`;
-  return `<div class="resource-ledger ${dialog ? "dialog-ledger" : ""}" aria-label="Persistent resource balances">${item("money", "Resources")}${knowledgeVisible(s) ? item("science", "Knowledge") : ""}${s.ai.active ? item("compute", "Compute") : ""}</div>`;
+  return `<div class="resource-ledger ${dialog ? "dialog-ledger" : ""}" aria-label="Persistent resource balances">${item("money", "Resources")}${knowledgeVisible(s) ? item("science", "Knowledge") : ""}${s.ai.active ? item("compute", "Compute · free/total") : ""}</div>`;
 }
 export function updateLedger(s) {
   const r = rate(s),
@@ -44,8 +44,8 @@ export function updateLedger(s) {
     "money-note": `+${fmt(r)}/s${held(s, "money") ? " · " + fmt(held(s, "money")) + " held" : ""}`,
     science: fmt(s.science),
     "science-note": `+${fmt(k)}/s${held(s, "science") ? " · " + fmt(held(s, "science")) + " held" : ""}`,
-    compute: `${cp.available} / ${cp.total}`,
-    "compute-note": `${cp.occupied} occupied · available / total`,
+    compute: `${fmt(cp.available)} / ${fmt(cp.total)}`,
+    "compute-note": `${fmt(cp.occupied)} occupied`,
   };
   document.querySelectorAll("[data-ledger]").forEach((el) => {
     el.textContent = values[el.dataset.ledger];
@@ -109,7 +109,8 @@ export function constructionView(s) {
           .toLowerCase()
           .includes(p.query.toLowerCase())),
   );
-  const score = (b) => unitRate(s, b) + (b.knowledge || 0) * 25;
+  const score = (b) =>
+    unitRate(s, b) + modified(s, c, "knowledge", b.knowledge || 0, b.id) * 25;
   const sorting = {
     era: (a, b) => a.era - b.era,
     price: (a, b) => cost(s, a.id) - cost(s, b.id),

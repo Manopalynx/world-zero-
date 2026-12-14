@@ -794,12 +794,28 @@
     flex: 0 0 auto;
   }
 }
-body[data-view]:not([data-view="world"]) .stats {
+body[data-current-screen]:not([data-current-screen="world"]) .stats {
   display: none;
 }
-body[data-view="empire"][data-panel="dashboard"] #autonomy-strip,
-body[data-view="empire"][data-panel="residence"] #autonomy-strip,
-body[data-view="empire"][data-panel="conversations"] #autonomy-strip,
-body[data-view="empire"][data-panel="statistics"] #autonomy-strip {
+body[data-current-screen="empire"][data-current-panel="dashboard"]
+  #autonomy-strip,
+body[data-current-screen="empire"][data-current-panel="residence"]
+  #autonomy-strip,
+body[data-current-screen="empire"][data-current-panel="conversations"]
+  #autonomy-strip,
+body[data-current-screen="empire"][data-current-panel="statistics"]
+  #autonomy-strip {
   display: none;
+}
+.resource-indicator > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .resource-indicator strong {
+    font-size: 19px;
+  }
+  .resource-indicator small {
+    font-size: 8px;
+  }
 }

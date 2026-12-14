@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { engine as e } from "../src/engine.js";
+import { engine as e, fmt } from "../src/engine.js";
 import { statisticsDefaults } from "../src/systems/statistics.js";
 import { dashboardView, resourceDetail } from "../src/executive-ui.js";
 const near = (a, b) =>
@@ -61,6 +61,7 @@ test("bulk partials, ownership limits and numerical safety reject invalid or fre
   s.corporate.reserve = 0;
   s.money = s.total = 1e100;
   assert.equal(e.buyMany(s, "fire", "1"), false);
+  assert.equal(fmt(1e100), "1e100");
   s.owned.fire = 10000;
   assert.equal(e.quote(s, "fire", "max").count, 0);
   assert.equal(e.buyMany(s, "missing", "max"), false);
