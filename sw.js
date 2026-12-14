@@ -1,4 +1,4 @@
-const CACHE = "mammal-v2.0.0";
+const CACHE = "mammal-v2.0.1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,9 @@ const ASSETS = [
   "./src/world.js",
   "./src/icons.js",
   "./icon.svg",
+  "./icons/mammal-180.png",
+  "./icons/mammal-192.png",
+  "./icons/mammal-512.png",
   "./manifest.webmanifest",
 ];
 self.addEventListener("install", (event) =>

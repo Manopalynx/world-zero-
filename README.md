@@ -19,11 +19,14 @@ Open the server on port 3000. The server binds to `0.0.0.0` for Cloud previews.
 npm run check
 npm test
 # On a machine without Chromium:
-npx playwright install --with-deps chromium
+npx playwright install --with-deps chromium webkit
 PLAYWRIGHT_BUNDLED=1 npm run test:browser
+npm run test:safari
 # On the Cloud computer with /usr/bin/chromium:
 npm run test:browser
 ```
+
+The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, dialogs and icons on iPhone SE, iPhone 13 and iPhone landscape profiles. These are automated engine tests, not physical-device tests.
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
@@ -35,7 +38,7 @@ The browser suite checks the play loop, local persistence, research dependencies
 - Optional frenzy: 20 gathers in 12 seconds, with a 60-second rest between attempts. Failure never removes resources.
 - Research-gated automatic construction, research and decisions, with configurable spending priorities. Automation runs while the game is open; offline production is collected without offline spending.
 - Automatic browser saves every five seconds and on meaningful actions; JSON import/export, validated backup restoration and prototype save migration. Offline earnings are capped at eight hours.
-- Installable manifest and offline service worker. SVG icons are supported where the browser permits them; platform-specific install promotion varies. Web fonts are optional, with local fallbacks.
+- Installable manifest and offline service worker. PNG Home Screen icons, iPhone safe-area layouts, and Safari-friendly form controls are included. In Safari, use Share → Add to Home Screen to install. Web fonts are optional, with local fallbacks.
 - A proposal form that opens a prefilled GitHub Issue. The player reviews and submits it on GitHub; no account data or suggestions are sent by the game itself.
 
 Later eras are explicitly marked as future chapters. This release does **not** include prestige, multiverse gameplay, additional crises, population dynamics, cloud saves, voting or player accounts. See [the design direction](docs/design.md).
