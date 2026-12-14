@@ -1906,3 +1906,81 @@ dialog::backdrop {
   background: #e6e9da;
   color: #62734e;
 }
+
+/* Commission 001: five departments, with administration grouped in Empire. */
+.overview-body {
+  padding: 0 20px 20px;
+}
+.overview-body p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.overview-body strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.empire-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.build-department .buildings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.build-department .building {
+  padding: 22px 8px;
+  min-width: 0;
+}
+.build-department .building-text small {
+  margin-top: 6px;
+  font-size: 11px;
+}
+.build-department .building-text strong {
+  font-size: 13px;
+}
+.story-card + .story-card {
+  margin-top: 18px;
+}
+.save-recovery {
+  padding: 18px;
+  border: 1px solid #ad6c36;
+  background: #f2dec0;
+  margin-bottom: 24px;
+  border-radius: 7px;
+}
+.save-recovery p {
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+@media (max-width: 680px),
+  (max-width: 1000px) and (max-height: 500px) and (pointer: coarse) {
+  .nav-btn {
+    font-size: 10px;
+  }
+  .build-department .buildings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .build-department .building {
+    padding: 20px 6px;
+    gap: 12px;
+  }
+  .build-department .building-icon {
+    width: 40px;
+    height: 44px;
+  }
+  .build-department .building-buy {
+    font-size: 13px;
+    min-width: 60px;
+  }
+  .empire-tabs .btn {
+    flex: 1 0 40%;
+  }
+}

@@ -1,0 +1,159 @@
+# Commission 001 · Foundation & Architecture
+
+This release builds on the published game, including its forest/copper palette, original illustrations, iPhone support, PWA, GitHub Pages hosting and existing economy. The design team owns new creative content and major balance decisions. No new playable era or prestige economy is enabled by this commission.
+
+## Boundaries
+
+| Layer              | Files                                                     | Responsibility                                                                                                     |
+| ------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Content            | `src/data/*.js`, `src/content.js`                         | Plain data; stable IDs, requirements, effects, visuals and existing balance values                                 |
+| Catalog validation | `src/catalog.js`                                          | Reject broken references, duplicate IDs, invalid numbers and research cycles at startup/check time                 |
+| Systems            | `src/systems/*.js`                                        | Economy, research, progression, story, challenges, achievements, policies and ascension; no DOM, storage or timers |
+| Save schema        | `src/persistence/state.js`                                | Defaults, validation, version migrations and normalisation                                                         |
+| Browser storage    | `src/persistence/store.js`                                | Read/write boundary, migration discovery and protection of unreadable saves                                        |
+| Engine facade      | `src/engine.js`                                           | Default engine plus `createEngine(catalog)` for independent content fixtures and future simulations                |
+| Presentation       | `src/app.js`, `src/world.js`, `src/icons.js`, `style.css` | Five departments, input, feedback, animation and world sprite rendering                                            |
+| Offline shell      | `sw.js`, `manifest.webmanifest`, `icons/`                 | Installation metadata and versioned static cache                                                                   |
+
+The systems accept state and a catalog explicitly. Mutations return success/failure or a result; callers own scheduling and presentation. Tests can construct an engine with a different catalog without changing the live engine or production content.
+
+## Five departments
+
+- **World:** living settlement, gathering, current challenge, era progress and production overview.
+- **Build:** complete construction catalogue, descriptions, ownership, rates, prices and unlocks.
+- **Research:** discoveries, dependencies, costs and effects.
+- **Story:** an expandable event list, permanent decisions and optional challenges.
+- **Empire:** automation, achievements, R&D proposals and the future ascension chapter.
+
+Empire subpanels preserve policy/form focus while background production continues. The portrait interface retains safe areas, touch-friendly interaction, Safari form sizing and an enduring bathtub.
+
+## Conditions and effects
+
+Requirements are plain objects. Supported conditions are:
+
+```js
+{ stat: 'total', gte: 1500 }
+{ stat: 'buildingCount', gte: 50 }
+{ owned: 'fire', gte: 1 }
+{ research: 'tools' }
+{ event: 'soup', choice: 'share' }  // omit choice to require any resolution
+{ challenge: 'frenzy', gte: 1 }    // completed attempts
+{ policy: 'build' }
+{ all: [/* conditions */] }
+{ any: [/* conditions */] }
+{ not: { /* condition */ } }
+```
+
+Other numeric condition stats: `money`, `science`, `taps`, `played`. `when` adds a general unlock to a building, research definition, event or challenge. Buildings and research also support an `era` index. Story events have an `unlock` condition. Eras use their own `unlock` condition, advance in catalogue order and stop at a `future: true` definition.
+
+Persistent research, event choices and ascension upgrades can contain effects:
+
+```js
+{ stat: 'production', multiply: 1.5, buildings: ['farm', 'village'] }
+{ stat: 'production', multiply: 1.25 } // all buildings
+{ stat: 'click', add: 2 }
+{ stat: 'loyalty', add: 20 }
+```
+
+For each stat, additions are summed first and multipliers are then applied. Production effects with a `buildings` list affect only those stable IDs. Effects remain derived from saved unlocks/choices, so a reload cannot apply the same multiplier twice. Loyalty is clamped to 0–100 and remains descriptive; population and unrest systems await design.
+
+## Add content without editing the engine
+
+Edit the appropriate file in `src/data/`, run checks, and update content revision rules below when adding persistent records. These are documentation examples, not approved game balance.
+
+### Building
+
+Append to `buildings.js`:
+
+```js
+{
+  id: 'example_workshop', introduced: 2,
+  name: 'Approved name', desc: 'Approved description', icon: 'tool',
+  cost: 100, rate: 1, era: 1,
+  visuals: [{ kind: 'hut', x: 560, y: 300, scale: 0.8, at: 1 }]
+}
+```
+
+The shop, economy, ownership defaults, automation and world rendering discover this automatically. `growth` can override the shared cost growth if explicitly designed. Visual instances appear at the specified owned count (`at`, default 1). Reuse existing sprites: `fire`, `forager`, `spring`, `field`, `hut`, `factory`, `grid`, `tent`, `unlitFire`. New artwork belongs in the sprite registry in `src/world.js`; it does not require an economy change. Static landmarks and conditional camp elements live in `data/world.js`.
+
+### Research
+
+Append `{ id, name, icon, desc, cost, era, requires?, when?, effects? }` to `research.js`. `requires` names an earlier discovery. All effects use the shared modifier vocabulary. The UI and automatic research include the definition automatically.
+
+### Era
+
+Append or activate a definition in `eras.js`, with a unique `id`, `unlock`, text, headquarters and `world: { label, status, description, sky }`. Set the preceding era's `goal` for its progress display. Keep unreleased eras marked `future: true`. Era effects should be expressed through the buildings/research/events unlocked there. Existing thresholds remain 1,500 and 25,000 in this release.
+
+### Story event
+
+Append to `events.js`:
+
+```js
+{
+  id: 'example_event', title: 'Approved title', text: 'Approved text',
+  unlock: { all: [{ stat: 'total', gte: 2000 }, { research: 'tools' }] },
+  unlockText: 'Describe the unlock clearly.',
+  choices: [
+    { id: 'cooperate', name: 'Approved choice', desc: 'Explain its effect',
+      result: 'Approved consequence', tags: ['cooperative'],
+      effects: [{ stat: 'production', multiply: 1.1 }] }
+  ]
+}
+```
+
+The story list, pending-decision indicator, save schema, condition system and policy handling discover the event automatically. Choices are saved by event ID and cannot be changed within that run. `tags` match a priority's `choiceTag` for automatic decisions. When no tag matches, the department leaves the event for the player; it does not choose an arbitrary option.
+
+### Challenge
+
+Append `{ id, introduced, name, description, kind, target, durationSeconds, cooldownSeconds, reward, when? }` to `challenges.js`. The reward has `minimum` and `productionSeconds`; the larger reward applies once on completion. Current player action routes are `gather`, `build`, and `research`. Challenges persist their progress/deadline across reloads, expire without resource loss, and are always optional. A new puzzle mechanic needs a new UI/controller that calls `challengeAction`, rather than pretending it can be expressed as a tapping target.
+
+### Achievement
+
+Append `{ id, name, desc, when }` to `achievements.js`. The generic condition checker and Empire list handle it automatically. Awards remain cosmetic, matching the current economy.
+
+### Automation
+
+Append a policy `{ id, introduced, name, icon, description, requires?, action }` to `automation.js`. Existing actions are `build`, `research`, `events`. Priorities define `construction: 'cheapest' | 'efficient'` and `choiceTag`. Adding a new combination/priority requires no engine edit. A genuinely new policy action needs a system handler and tests. Automation executes once per second while open; offline production does not spend resources automatically.
+
+### Ascension
+
+`data/ascension.js` intentionally contains `enabled: false`, no gain rule and no upgrades. The independent, tested system supports an unlock condition, `gain: { stat, per }`, permanent points, upgrades and a run reset. Upgrades accept `{ id, cost, requires?, effects? }`. An ascension resets run resources, buildings, research, event choices, challenges, achievements and policies while preserving permanent points, purchased ascension upgrades and cumulative ascension statistics. Unlocks and gains must be supplied and approved by design before enabling this system. Public UI does not offer a destructive ascension action yet; add a preview and explicit confirmation when that commission arrives.
+
+## Save contracts and migrations
+
+Current schema: **3**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
+
+- Original array-based prototype saves map to stable building/research IDs.
+- Live version 2 saves preserve balances, production, research, decisions, awards, policy settings, challenge records and timestamps.
+- Version 3 stores independent `events`, `challenges`, `activeChallenge` and `ascension` records.
+- `version` describes the schema. `contentVersion` describes catalogue revisions.
+- Adding buildings, challenges or policies: increase `CATALOG.revision` and set the new records' `introduced` to that revision. Normalisation fills new records with neutral defaults when loading an older supported save. The engine has a test for this path.
+- Keep IDs stable. Removing or renaming an existing ID or changing the state shape needs an explicit migration and fixture. Unknown IDs and newer schema/content versions are rejected rather than silently discarded.
+- Invalid/truncated/future saves block automatic writes and show recovery instructions. The stored data is preserved until the player confirms a valid import or a new civilisation; Settings can export the preserved raw file for recovery.
+- Imports are validated before confirmation and replacement. Exports use the same versioned JSON state. There is no cross-device account or server.
+
+Offline generation is bounded to eight hours, ignores backward clock elapsed time and updates the collection timestamp. It grants production/research only, without automatic spending or challenge completion. Active challenge deadlines use wall time, preventing a reload from restarting a challenge for free.
+
+## Verification and release
+
+```sh
+npm ci
+npm run check
+npm test
+npm run test:browser
+npm run test:upgrade
+# Where WebKit and its OS dependencies are installed:
+npm run test:safari
+```
+
+`npm test` includes economic invariants, progression gates, dependency validation, all saved-state migrations, corrupt/future-save preservation, content expansion, challenge resumption/expiry, disabled ascension, and test-only ascension fixtures. Fixtures never enable unapproved production content. Browser suites cover the five departments, purchases, policies, stories, import/export, narrow layouts, original save migration, offline reload and recovery mode. WebKit runs iPhone SE, iPhone 13 and landscape profiles in GitHub Actions.
+
+After changing cached files, bump `CACHE` in `sw.js`. New modules must be added to `ASSETS`; an offline asset-coverage test guards this. Editing entries in existing data modules needs no new cache path. The bootstrap activates an updated worker before importing the game, and an upgrade regression tests the previously published v2 game with warm HTTP caches against the new release. The service worker revalidates online assets and falls back to its installed cache offline. GitHub Pages still publishes `main` at the repository root with no application build step.
+
+## Unresolved / deliberately deferred
+
+- New creative content, additional era goals, economic rebalance and prestige rules await design commissions.
+- Existing loyalty has economic modifiers but no population/unrest simulation.
+- New minigame types, new policy actions and new sprite artwork need their own handlers/renderers and tests; data alone cannot define arbitrary code.
+- Automated WebKit tests emulate iPhone profiles; physical iPhone Home Screen installation is a manual device check.
+- Browser storage can be cleared/evicted by the OS. Import/export provides portable backups; cloud saves remain out of scope.
