@@ -1,3 +1,9 @@
+import {
+  DISCIPLINES,
+  COSMETICS,
+  ACTIVITIES,
+  PATTERNS,
+} from "./data/discovery.js";
 import { CORPORATE } from "./data/corporate.js";
 import { ERAS } from "./data/eras.js";
 import { BUILDINGS } from "./data/buildings.js";
@@ -14,6 +20,10 @@ import {
   WORLD,
 } from "./data/config.js";
 export {
+  DISCIPLINES,
+  COSMETICS,
+  ACTIVITIES,
+  PATTERNS,
   CORPORATE,
   ERAS,
   BUILDINGS,
@@ -29,7 +39,7 @@ export {
   WORLD,
 };
 export const CATALOG = {
-  revision: 2,
+  revision: 3,
   eras: ERAS,
   buildings: BUILDINGS,
   research: RESEARCH,
@@ -41,5 +51,9 @@ export const CATALOG = {
   prestige: PRESTIGE,
   economy: ECONOMY,
   corporate: CORPORATE,
+  disciplines: DISCIPLINES,
+  cosmetics: COSMETICS,
+  activities: ACTIVITIES,
+  patterns: PATTERNS,
   world: WORLD,
 };

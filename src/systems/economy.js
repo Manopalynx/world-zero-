@@ -1,3 +1,6 @@
+import { projectRates, finish } from "./science.js";
+import { synchronise } from "./history.js";
+import { eraIndex } from "./progression.js";
 import { organisationFactor } from "./organisation.js";
 import { modified } from "./rules.js";
 import { available } from "./progression.js";
@@ -48,23 +51,72 @@ export function buy(s, id, c) {
   return true;
 }
 export function tick(s, seconds, c) {
-  const dt = Math.min(
+  let remaining = Math.min(
     c.economy.offlineSeconds,
     Math.max(0, Number.isFinite(seconds) ? seconds : 0),
   );
-  earn(s, rate(s, c) * dt, c);
-  s.science = Math.min(c.economy.cap, s.science + knowledgeRate(s, c) * dt);
-  s.played = Math.min(c.economy.cap, s.played + dt);
+  let resources = 0,
+    knowledge = 0,
+    research = 0;
+  const completed = [];
+  while (remaining > 1e-8) {
+    const rates = projectRates(s, c);
+    let step = remaining;
+    const priorEra = eraIndex(s, c);
+    const next = c.eras[priorEra + 1],
+      production = rate(s, c);
+    if (
+      next &&
+      !next.future &&
+      next.unlock?.stat === "total" &&
+      next.unlock.gte > s.total &&
+      production > 0
+    )
+      step = Math.min(step, (next.unlock.gte - s.total) / production);
+    for (const [id, speed] of Object.entries(rates))
+      if (speed > 0) {
+        const t = c.research.find((t) => t.id === id);
+        step = Math.min(
+          step,
+          Math.max(
+            0,
+            (t.project.work - s.scientific.projects[id].progress) / speed,
+          ),
+        );
+      }
+    const resourceAmount = rate(s, c) * step,
+      knowledgeAmount = knowledgeRate(s, c) * step;
+    const before = s.money,
+      scienceBefore = s.science;
+    earn(s, resourceAmount, c);
+    resources += s.money - before;
+    const laboratoryBefore = s.science;
+    s.science = Math.min(c.economy.cap, s.science + knowledgeAmount);
+    knowledge += s.science - laboratoryBefore;
+    research += s.science - scienceBefore;
+    s.played = Math.min(c.economy.cap, s.played + step);
+    for (const [id, speed] of Object.entries(rates))
+      s.scientific.projects[id].progress += speed * step;
+    let finished = 0;
+    for (const id of Object.keys(s.scientific.projects).sort()) {
+      const t = c.research.find((t) => t.id === id);
+      if (s.scientific.projects[id].progress >= t.project.work - 1e-7) {
+        if (finish(s, id, c)) completed.push(id);
+        finished++;
+      }
+    }
+    synchronise(s, c);
+    remaining -= step;
+    if (step < 1e-8 && !finished && eraIndex(s, c) === priorEra) break;
+  }
+  return { reward: resources, knowledge, research, completed };
 }
 export function offline(s, now, c) {
   const seconds = Math.min(
     c.economy.offlineSeconds,
     Math.max(0, (now - s.last) / 1000),
   );
-  const reward = rate(s, c) * seconds;
-  const knowledge = knowledgeRate(s, c) * seconds;
-  const research = reward * c.economy.researchPerResource + knowledge;
-  tick(s, seconds, c);
+  const report = tick(s, seconds, c);
   s.last = Math.max(s.last, now);
-  return { seconds, reward, knowledge, research };
+  return { seconds, ...report };
 }

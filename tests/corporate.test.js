@@ -207,7 +207,7 @@ test("version 3 saves migrate neutrally, preserve old policies, events and every
   old.money = old.total = 2000;
   const r = e.decodeSave(old);
   assert.ok(r.ok);
-  assert.equal(r.state.version, 4);
+  assert.equal(r.state.version, 5);
   assert.equal(r.state.owned.fire, 4);
   assert.equal(r.state.owned.chalk_hq, 0);
   assert.equal(r.state.events.soup, "mine");

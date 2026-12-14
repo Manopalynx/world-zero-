@@ -1,0 +1,400 @@
+{
+  "assumptions": [
+    "Economic benchmark uses the same three reinvestment strategies as Commission 002, plus optional new practical discoveries and explicit project authorisations.",
+    "Scientific benchmark starts after industrial discovery and corporate organisation, with 10m knowledge and no purchases or project initiation between visits. Each visit explicitly authorises eligible projects and assigns spare capacity to the first funded project. R&D level 2 means initial capacity is laboratories + 1, capped at 6.",
+    "Eight-hour-return schedules deliberately strand unused capacity until the next visit. Completion time is the exact credited time; player sees results on returning. This is not a simulated optimal strategy."
+  ],
+  "economy": [
+    {
+      "mode": "active",
+      "philosophy": "expansion",
+      "seconds": {
+        "corporate": 370,
+        "headquarters": 420,
+        "communications": 573,
+        "autonomy60": 678,
+        "research_lab": 831,
+        "automated_factory": 1005,
+        "residence": 1088,
+        "robotics_lab": 1179
+      },
+      "resourceRate": 42027,
+      "knowledgeRate": 2798,
+      "autonomy": 90
+    },
+    {
+      "mode": "active",
+      "philosophy": "innovation",
+      "seconds": {
+        "corporate": 370,
+        "headquarters": 420,
+        "communications": 573,
+        "autonomy60": 676,
+        "research_lab": 830,
+        "automated_factory": 1003,
+        "residence": 1097,
+        "robotics_lab": 1200
+      },
+      "resourceRate": 38841,
+      "knowledgeRate": 4438,
+      "autonomy": 90
+    },
+    {
+      "mode": "active",
+      "philosophy": "prosperity",
+      "seconds": {
+        "corporate": 370,
+        "headquarters": 420,
+        "communications": 569,
+        "autonomy60": 671,
+        "research_lab": 820,
+        "automated_factory": 991,
+        "residence": 1084,
+        "robotics_lab": 1186
+      },
+      "resourceRate": 40322,
+      "knowledgeRate": 3288,
+      "autonomy": 95
+    },
+    {
+      "mode": "managed-idle",
+      "philosophy": "expansion",
+      "seconds": {
+        "corporate": 518,
+        "headquarters": 569,
+        "communications": 722,
+        "autonomy60": 826,
+        "research_lab": 980,
+        "automated_factory": 1154,
+        "residence": 1237,
+        "robotics_lab": 1328
+      },
+      "resourceRate": 42027,
+      "knowledgeRate": 2798,
+      "autonomy": 90
+    },
+    {
+      "mode": "managed-idle",
+      "philosophy": "innovation",
+      "seconds": {
+        "corporate": 518,
+        "headquarters": 569,
+        "communications": 721,
+        "autonomy60": 825,
+        "research_lab": 978,
+        "automated_factory": 1152,
+        "residence": 1246,
+        "robotics_lab": 1349
+      },
+      "resourceRate": 38841,
+      "knowledgeRate": 4438,
+      "autonomy": 90
+    },
+    {
+      "mode": "managed-idle",
+      "philosophy": "prosperity",
+      "seconds": {
+        "corporate": 518,
+        "headquarters": 569,
+        "communications": 718,
+        "autonomy60": 820,
+        "research_lab": 969,
+        "automated_factory": 1140,
+        "residence": 1233,
+        "robotics_lab": 1335
+      },
+      "resourceRate": 40322,
+      "knowledgeRate": 3288,
+      "autonomy": 95
+    },
+    {
+      "mode": "returning-idle",
+      "philosophy": "expansion",
+      "seconds": {
+        "corporate": 1500,
+        "headquarters": 1500,
+        "communications": 2220,
+        "autonomy60": 2700,
+        "research_lab": 3360,
+        "automated_factory": 4140,
+        "robotics_lab": 4320,
+        "residence": 4680
+      },
+      "resourceRate": 27991,
+      "knowledgeRate": 1031,
+      "autonomy": 90
+    },
+    {
+      "mode": "returning-idle",
+      "philosophy": "innovation",
+      "seconds": {
+        "corporate": 1500,
+        "headquarters": 1500,
+        "communications": 2220,
+        "autonomy60": 2700,
+        "research_lab": 3360,
+        "automated_factory": 4140,
+        "robotics_lab": 4320,
+        "residence": 4800
+      },
+      "resourceRate": 23506,
+      "knowledgeRate": 1392,
+      "autonomy": 100
+    },
+    {
+      "mode": "returning-idle",
+      "philosophy": "prosperity",
+      "seconds": {
+        "corporate": 1500,
+        "headquarters": 1500,
+        "communications": 2220,
+        "autonomy60": 2640,
+        "research_lab": 3300,
+        "automated_factory": 4080,
+        "robotics_lab": 4260,
+        "residence": 4740
+      },
+      "resourceRate": 23596,
+      "knowledgeRate": 1031,
+      "autonomy": 90
+    }
+  ],
+  "comparison": [
+    {
+      "mode": "active",
+      "philosophy": "expansion",
+      "corporateSeconds": 370,
+      "previousCorporateSeconds": 381,
+      "residenceSeconds": 1088,
+      "previousResidenceSeconds": 1153
+    },
+    {
+      "mode": "active",
+      "philosophy": "innovation",
+      "corporateSeconds": 370,
+      "previousCorporateSeconds": 381,
+      "residenceSeconds": 1097,
+      "previousResidenceSeconds": 1162
+    },
+    {
+      "mode": "active",
+      "philosophy": "prosperity",
+      "corporateSeconds": 370,
+      "previousCorporateSeconds": 381,
+      "residenceSeconds": 1084,
+      "previousResidenceSeconds": 1148
+    },
+    {
+      "mode": "managed-idle",
+      "philosophy": "expansion",
+      "corporateSeconds": 518,
+      "previousCorporateSeconds": 525,
+      "residenceSeconds": 1237,
+      "previousResidenceSeconds": 1296
+    },
+    {
+      "mode": "managed-idle",
+      "philosophy": "innovation",
+      "corporateSeconds": 518,
+      "previousCorporateSeconds": 525,
+      "residenceSeconds": 1246,
+      "previousResidenceSeconds": 1306
+    },
+    {
+      "mode": "managed-idle",
+      "philosophy": "prosperity",
+      "corporateSeconds": 518,
+      "previousCorporateSeconds": 525,
+      "residenceSeconds": 1233,
+      "previousResidenceSeconds": 1292
+    },
+    {
+      "mode": "returning-idle",
+      "philosophy": "expansion",
+      "corporateSeconds": 1500,
+      "previousCorporateSeconds": 1500,
+      "residenceSeconds": 4680,
+      "previousResidenceSeconds": 4920
+    },
+    {
+      "mode": "returning-idle",
+      "philosophy": "innovation",
+      "corporateSeconds": 1500,
+      "previousCorporateSeconds": 1500,
+      "residenceSeconds": 4800,
+      "previousResidenceSeconds": 5040
+    },
+    {
+      "mode": "returning-idle",
+      "philosophy": "prosperity",
+      "corporateSeconds": 1500,
+      "previousCorporateSeconds": 1500,
+      "residenceSeconds": 4740,
+      "previousResidenceSeconds": 4980
+    }
+  ],
+  "science": [
+    {
+      "laboratories": 1,
+      "initialCapacity": 2,
+      "visitIntervalSeconds": 1,
+      "elapsedAtReturn": 702,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 142.85714285714295,
+        "genomics": 190.47619047619094,
+        "advanced_computing": 381.09523809523887,
+        "operations_research": 381.47619047619094,
+        "scientific_method": 429.6190476190476,
+        "information_theory": 484.01731601731603,
+        "machine_learning": 571.5800865800867,
+        "intelligent_systems": 701.8701298701301
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 1,
+      "initialCapacity": 2,
+      "visitIntervalSeconds": 60,
+      "elapsedAtReturn": 900,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 142.85714285714286,
+        "genomics": 190.47619047619048,
+        "advanced_computing": 418.09523809523813,
+        "operations_research": 430.4761904761905,
+        "scientific_method": 507.6190476190476,
+        "information_theory": 576.9264069264069,
+        "machine_learning": 686.5800865800866,
+        "intelligent_systems": 849.8701298701299
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 1,
+      "initialCapacity": 2,
+      "visitIntervalSeconds": 28800,
+      "elapsedAtReturn": 144000,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 142.85714285714286,
+        "genomics": 190.47619047619048,
+        "operations_research": 28990.476190476194,
+        "advanced_computing": 29038.09523809524,
+        "scientific_method": 57647.619047619046,
+        "information_theory": 57864.069264069265,
+        "machine_learning": 86486.58008658008,
+        "intelligent_systems": 115329.87012987013
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 3,
+      "initialCapacity": 4,
+      "visitIntervalSeconds": 1,
+      "elapsedAtReturn": 400,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 142.85714285714295,
+        "scientific_method": 142.85714285714295,
+        "genomics": 164.5735930735932,
+        "operations_research": 172.0490620490621,
+        "advanced_computing": 210.29004329004326,
+        "information_theory": 254.29004329004323,
+        "machine_learning": 312.72005772005764,
+        "intelligent_systems": 399.58008658008634
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 3,
+      "initialCapacity": 4,
+      "visitIntervalSeconds": 60,
+      "elapsedAtReturn": 540,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 142.85714285714286,
+        "scientific_method": 142.85714285714286,
+        "genomics": 183.07359307359306,
+        "operations_research": 186.14718614718612,
+        "advanced_computing": 271.2900432900433,
+        "information_theory": 343.2900432900433,
+        "machine_learning": 417.7200577200577,
+        "intelligent_systems": 506.5800865800866
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 3,
+      "initialCapacity": 4,
+      "visitIntervalSeconds": 28800,
+      "elapsedAtReturn": 144000,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 142.85714285714286,
+        "scientific_method": 142.85714285714286,
+        "genomics": 186.14718614718615,
+        "operations_research": 186.14718614718615,
+        "advanced_computing": 28843.290043290046,
+        "information_theory": 57643.29004329004,
+        "machine_learning": 86457.72005772006,
+        "intelligent_systems": 115286.58008658008
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 6,
+      "initialCapacity": 6,
+      "visitIntervalSeconds": 1,
+      "elapsedAtReturn": 339,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 47.61904761904761,
+        "genomics": 95.4920634920635,
+        "operations_research": 119.61904761904762,
+        "scientific_method": 124.57142857142856,
+        "advanced_computing": 149.40187590187588,
+        "information_theory": 193.29004329004323,
+        "machine_learning": 251.7200577200576,
+        "intelligent_systems": 338.58008658008634
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 6,
+      "initialCapacity": 6,
+      "visitIntervalSeconds": 60,
+      "elapsedAtReturn": 480,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 47.61904761904761,
+        "genomics": 103.4920634920635,
+        "operations_research": 137.61904761904762,
+        "scientific_method": 142.8571428571429,
+        "advanced_computing": 197.33044733044733,
+        "information_theory": 283.2900432900433,
+        "machine_learning": 357.7200577200577,
+        "intelligent_systems": 446.5800865800866
+      },
+      "unlockedEra": "corporate"
+    },
+    {
+      "laboratories": 6,
+      "initialCapacity": 6,
+      "visitIntervalSeconds": 28800,
+      "elapsedAtReturn": 144000,
+      "projectsExplicitlyAuthorised": 8,
+      "completedAtCreditedSeconds": {
+        "materials_science": 47.61904761904761,
+        "scientific_method": 142.85714285714286,
+        "genomics": 186.14718614718615,
+        "operations_research": 186.14718614718615,
+        "advanced_computing": 28836.07503607504,
+        "information_theory": 57643.29004329004,
+        "machine_learning": 86457.72005772006,
+        "intelligent_systems": 115286.58008658008
+      },
+      "unlockedEra": "corporate"
+    }
+  ]
+}

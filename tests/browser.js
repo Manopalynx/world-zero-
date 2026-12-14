@@ -36,6 +36,13 @@ const page = await context.newPage();
 page.on("pageerror", (e) => errors.push(e.message));
 const url = "http://127.0.0.1:3000";
 const load = async (state) => {
+  if (state)
+    state.scientific.seenEras = [
+      "primitive",
+      "agriculture",
+      "industry",
+      "corporate",
+    ];
   await page.goto(url + "/seed");
   await page.evaluate(
     ({ state, key }) => {

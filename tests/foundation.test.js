@@ -44,7 +44,7 @@ test("live v2 saves migrate every field and round-trip without losing progress",
     decoded = engine.decodeSave(JSON.stringify(old));
   assert.ok(decoded.ok);
   const s = decoded.state;
-  assert.equal(s.version, 4);
+  assert.equal(s.version, 5);
   for (const k of [
     "money",
     "total",
@@ -97,7 +97,7 @@ test("legacy keys remain intact when a migration is saved under the stable key",
     { state } = store.load();
   store.save(state);
   assert.equal(storage.getItem("world-zero-mammal-v2"), original);
-  assert.equal(JSON.parse(storage.getItem(SAVE_KEY)).version, 4);
+  assert.equal(JSON.parse(storage.getItem(SAVE_KEY)).version, 5);
 });
 test("browser storage failures return a recoverable state and do not disguise successful saves", () => {
   const store = createSaveStore(
@@ -196,30 +196,30 @@ test("new building, research, event, achievement, policy and era use the same un
 });
 test("content additions initialise new records without invalidating an older v3 save", () => {
   const c = clone();
-  c.revision = 3;
+  c.revision = 4;
   c.buildings.push({
     id: "new_building",
-    introduced: 3,
+    introduced: 4,
     cost: 1,
     rate: 1,
     era: 0,
   });
   c.challenges.push({
     id: "new_challenge",
-    introduced: 3,
+    introduced: 4,
     kind: "gather",
     target: 2,
     durationSeconds: 10,
     cooldownSeconds: 0,
     reward: { minimum: 1, productionSeconds: 0 },
   });
-  c.policies.push({ id: "new_policy", introduced: 3, action: "build" });
+  c.policies.push({ id: "new_policy", introduced: 4, action: "build" });
   const e = createEngine(c),
     s = engine.fresh();
   s.money = s.total = 100;
   const r = e.decodeSave(JSON.stringify(s));
   assert.ok(r.ok);
-  assert.equal(r.state.contentVersion, 3);
+  assert.equal(r.state.contentVersion, 4);
   assert.equal(r.state.owned.new_building, 0);
   assert.equal(r.state.challenges.new_challenge.completed, 0);
   assert.equal(r.state.policies.new_policy, false);
@@ -350,8 +350,8 @@ test("transient read failures cannot cause a later autosave to overwrite unknown
 });
 test("live v2 saves migrate after a later content revision adds persistent records", () => {
   const c = clone();
-  c.revision = 3;
-  c.buildings.push({ id: "added", introduced: 3, cost: 5, rate: 1, era: 0 });
+  c.revision = 4;
+  c.buildings.push({ id: "added", introduced: 4, cost: 5, rate: 1, era: 0 });
   const e = createEngine(c),
     result = e.decodeSave(legacy());
   assert.ok(result.ok);

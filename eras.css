@@ -1,0 +1,376 @@
+/* One semantic palette controls every department. World art uses matching era data. */
+body[data-era] {
+  --display-font: Georgia, "Times New Roman", serif;
+  --tint: #dce3c9;
+  --input-bg: #f6f5e8;
+  --accent-ink: #8d4325;
+  --button-bg: var(--forest);
+  --button-ink: #fff2d7;
+  --hero-bg: var(--forest);
+  --hero-ink: #fff1cc;
+  --hero-muted: #d1dfba;
+  --hero-tint: #38593e;
+  --topbar: #d5ddc9;
+  --world-ink: #29422e;
+  --shadow: #1b33220d;
+  --active-nav: #3b573e;
+  color-scheme: light;
+}
+body[data-era="primitive"] {
+  --bg: #e0e2cf;
+  --paper: #f8f2e2;
+  --forest: #263d2b;
+  --ink: #273b27;
+  --muted: #53604a;
+  --line: #b9bea0;
+  --orange: #a34b29;
+  --tint: #dedfc1;
+  --topbar: #ccd2b6;
+  --accent-ink: #91411f;
+  --hero-bg: #273e29;
+  --hero-tint: #435b39;
+}
+body[data-era="agriculture"] {
+  --bg: #ede4cc;
+  --paper: #fff8e7;
+  --forest: #35472c;
+  --ink: #303b22;
+  --muted: #626241;
+  --line: #c8ba8f;
+  --orange: #956127;
+  --tint: #e9dfb3;
+  --topbar: #ddd1a9;
+  --accent-ink: #80511d;
+  --hero-bg: #45522c;
+  --hero-muted: #eee3b9;
+  --hero-tint: #667044;
+  --active-nav: #59633a;
+  --input-bg: #fbf3d8;
+}
+body[data-era="industry"] {
+  --bg: #ddd7cf;
+  --paper: #f7efe2;
+  --forest: #343d3e;
+  --ink: #2d3535;
+  --muted: #625b4f;
+  --line: #bcad98;
+  --orange: #a64b27;
+  --tint: #e4d4b8;
+  --topbar: #cfc2af;
+  --accent-ink: #91431f;
+  --hero-bg: #343d3e;
+  --hero-muted: #ded2b8;
+  --hero-tint: #51564c;
+  --active-nav: #565a4d;
+  --input-bg: #eee4d4;
+  --display-font: "Manrope", system-ui, sans-serif;
+}
+body[data-era="corporate"] {
+  --bg: #102128;
+  --paper: #1d333b;
+  --forest: #0d1b22;
+  --ink: #f2ead6;
+  --muted: #c0cdc7;
+  --line: #49616a;
+  --orange: #d9bb7e;
+  --tint: #29454b;
+  --topbar: #0c1b22;
+  --accent-ink: #ecd398;
+  --hero-bg: #10272f;
+  --hero-ink: #f5e7c7;
+  --hero-muted: #c7d4cb;
+  --hero-tint: #304e50;
+  --active-nav: #30474c;
+  --input-bg: #132830;
+  --button-bg: #d9bb7e;
+  --button-ink: #14272d;
+  --world-ink: #244b41;
+  --shadow: #0003;
+  color-scheme: dark;
+}
+body[data-era] {
+  background: var(--bg);
+  color: var(--ink);
+}
+body[data-era] h1,
+body[data-era] h2 {
+  font-family: var(--display-font);
+}
+body[data-era="industry"] h1 {
+  font-weight: 650;
+  letter-spacing: -1px;
+}
+body[data-era] .topbar {
+  background: var(--topbar);
+  border-color: var(--line);
+}
+body[data-era] .sidebar {
+  background: var(--forest);
+  color: var(--hero-ink);
+}
+body[data-era] .nav-btn,
+body[data-era] .sidebar-quote,
+body[data-era] .side-settings button,
+body[data-era] .nav-label,
+body[data-era] .version,
+body[data-era] .brand small {
+  color: var(--hero-muted);
+}
+body[data-era] .nav-btn.active,
+body[data-era] .nav-btn:hover {
+  background: var(--active-nav);
+  color: var(--hero-ink);
+}
+body[data-era] .sidebar-quote {
+  border-color: var(--line);
+}
+body[data-era] .brand-symbol {
+  color: var(--hero-ink);
+  border-color: var(--line);
+}
+body[data-era] .brand b {
+  color: var(--hero-ink);
+}
+body[data-era] .breadcrumb span,
+body[data-era] .edition,
+body[data-era] .save-status,
+body[data-era] .round-btn {
+  color: var(--muted);
+}
+body[data-era] .breadcrumb span:last-child {
+  color: var(--ink);
+}
+body[data-era] .card,
+body[data-era] .stat,
+body[data-era] dialog {
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: 0 3px 12px var(--shadow);
+}
+body[data-era] .stat:first-child,
+body[data-era] .progress-card,
+body[data-era] .hq-card,
+body[data-era] .corporate-lead {
+  background: var(--hero-bg);
+  border-color: var(--line);
+  color: var(--hero-ink);
+}
+body[data-era] .stat:first-child .stat-number,
+body[data-era] .hq-card strong {
+  color: var(--hero-ink);
+}
+body[data-era] .stat:first-child .stat-label,
+body[data-era] .stat:first-child .stat-note,
+body[data-era] .hq-card p,
+body[data-era] .hq-card .eyebrow,
+body[data-era] .progress-top span,
+body[data-era] .progress-bottom,
+body[data-era] .corporate-lead p {
+  color: var(--hero-muted);
+}
+body[data-era] .stat-icon,
+body[data-era] .building-icon,
+body[data-era] .building:nth-child(n) .building-icon,
+body[data-era] .tech-card .icon-box,
+body[data-era] .log-icon,
+body[data-era] .achievement .medal {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+body[data-era] .stat:first-child .stat-icon {
+  background: var(--hero-tint);
+  color: var(--hero-ink);
+}
+body[data-era] .badge,
+body[data-era] .era-badge,
+body[data-era] .autonomy-strip {
+  background: var(--tint);
+  border-color: var(--line);
+  color: var(--ink);
+}
+body[data-era] .world-foot,
+body[data-era] .card:has(> .buildings) > .card-heading,
+body[data-era] .world-label {
+  background: var(--hero-bg);
+  border-color: var(--line);
+  color: var(--hero-ink);
+}
+body[data-era] .world-foot > span,
+body[data-era] .world-foot strong,
+body[data-era] .world-foot .icon,
+body[data-era] .card:has(> .buildings) > .card-heading small,
+body[data-era] .card:has(> .buildings) > .card-heading h2 .icon {
+  color: var(--hero-muted);
+}
+body[data-era] .world-weather {
+  color: var(--world-ink);
+}
+body[data-era] .btn {
+  background: var(--button-bg);
+  color: var(--button-ink);
+  border-color: var(--button-bg);
+}
+body[data-era] .btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+body[data-era] .btn.secondary {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+body[data-era] .gather {
+  background: var(--orange);
+  color: var(--button-ink);
+  box-shadow: 0 3px 0 var(--accent-ink);
+}
+body[data-era]:not([data-era="corporate"]) .gather {
+  color: #fff6df;
+}
+body[data-era] .gather small {
+  color: inherit;
+  border-color: currentColor;
+  opacity: 0.9;
+}
+body[data-era] .gather:hover {
+  filter: brightness(1.07);
+}
+body[data-era] .building,
+body[data-era] .toggle-row,
+body[data-era] .department-card .toggle-row {
+  border-color: var(--line);
+}
+body[data-era] .building.locked,
+body[data-era] .build-desc,
+body[data-era] .build-footer,
+body[data-era] .proposal-tradeoff,
+body[data-era] .executive-residence,
+body[data-era] .choice,
+body[data-era] .active-frenzy {
+  background: var(--tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+body[data-era] .building:not(:disabled),
+body[data-era] .choice:hover {
+  background: var(--paper);
+}
+body[data-era] .building:hover:not(:disabled) {
+  background: var(--tint);
+}
+body[data-era] .building-buy,
+body[data-era] .text-btn {
+  color: var(--accent-ink);
+}
+body[data-era] .building:disabled .building-buy,
+body[data-era] .building-text small,
+body[data-era] .choice small,
+body[data-era] .department-card > p,
+body[data-era] .department-card ol,
+body[data-era] .department-heading small,
+body[data-era] .executive-residence p {
+  color: var(--muted);
+}
+body[data-era] .department-card li.complete {
+  color: var(--ink);
+}
+body[data-era] .chronicle-card p {
+  color: var(--ink);
+}
+body[data-era] .progress-track {
+  background: var(--line);
+}
+body[data-era] .progress-fill {
+  background: var(--orange);
+}
+body[data-era] .progress-card .progress-fill {
+  background: #d9ba77;
+}
+body[data-era] .field input,
+body[data-era] .field select,
+body[data-era] .field textarea,
+body[data-era] .policy-select select,
+body[data-era] .budget-card input,
+body[data-era] .budget-card select {
+  background: var(--input-bg);
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-era] .autonomy-dial {
+  background: var(--hero-tint);
+  border-color: var(--line);
+}
+body[data-era] .autonomy-dial strong {
+  color: var(--hero-ink);
+}
+body[data-era] .autonomy-dial small,
+body[data-era] .corporate-lead .eyebrow {
+  color: var(--hero-muted);
+}
+body[data-era] .briefing-totals strong {
+  background: var(--tint);
+  color: var(--ink);
+}
+body[data-era] .briefing-totals small {
+  color: var(--muted);
+}
+body[data-era] :focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+body[data-era="corporate"] .toggle[aria-checked="true"] {
+  background: #8caa80;
+}
+body[data-era] .toast {
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  border-color: var(--line);
+}
+/* Small palette/camera transitions never run under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  body[data-era],
+  body[data-era] .card,
+  body[data-era] .sidebar,
+  body[data-era] .topbar,
+  body[data-era] .btn {
+    transition:
+      background-color 0.7s,
+      color 0.7s,
+      border-color 0.7s;
+  }
+  .era-shifting .landscape {
+    animation: era-reveal 0.85s ease-out;
+  }
+  .era-announcement {
+    animation: enter 0.3s ease-out;
+  }
+}
+@keyframes era-reveal {
+  from {
+    transform: scale(1.025);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+body[data-era] .department-heading > .icon {
+  color: var(--accent-ink);
+}
+body[data-era] .sidebar-quote span {
+  color: var(--hero-muted);
+}
+body[data-era] .save-recovery {
+  background: var(--tint);
+  color: var(--ink);
+  border-color: var(--accent-ink);
+}
+body[data-era] .btn:disabled {
+  opacity: 1;
+  background: var(--tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+body[data-era] .achievement.unearned {
+  opacity: 1;
+}

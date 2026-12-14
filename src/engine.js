@@ -1,3 +1,9 @@
+import * as science from "./systems/science.js";
+import * as leisure from "./systems/leisure.js";
+import {
+  synchronise,
+  exportChronicle as historyText,
+} from "./systems/history.js";
 import * as organisation from "./systems/organisation.js";
 import * as executive from "./systems/executive.js";
 import { CATALOG } from "./content.js";
@@ -15,7 +21,7 @@ export { SAVE_KEY, SAVE_VERSION, LEGACY_KEYS } from "./persistence/state.js";
 export { meets } from "./systems/rules.js";
 export function createEngine(c = CATALOG) {
   assertCatalog(c);
-  return {
+  const api = {
     catalog: c,
     fresh: (now) => state.fresh(c, now),
     valid: (s) => state.valid(s, c),
@@ -52,8 +58,25 @@ export function createEngine(c = CATALOG) {
       s.taps = Math.min(Number.MAX_SAFE_INTEGER, s.taps + 1);
       return n;
     },
-    canResearch: (s, t) => technology.canResearch(s, t, c),
-    research: (s, id) => technology.research(s, id, c),
+    canResearch: (s, t) =>
+      t?.project ? science.canStart(s, t, c) : technology.canResearch(s, t, c),
+    research: (s, id) =>
+      c.research.find((t) => t.id === id)?.project
+        ? science.start(s, id, c)
+        : technology.research(s, id, c),
+    capacity: (s) => science.capacity(s, c),
+    assigned: science.assigned,
+    projectRates: (s) => science.projectRates(s, c),
+    configureProject: (s, id, allocation, paused) =>
+      science.configure(s, id, allocation, paused, c),
+    comfort: (s) => leisure.comfort(s, c),
+    buyCosmetic: (s, id) => leisure.buyCosmetic(s, id, c),
+    equipCosmetic: (s, id) => leisure.equip(s, id, c),
+    startActivity: (s, id) => leisure.startActivity(s, id, c),
+    activityMove: (s, value) => leisure.activityMove(s, value, c),
+    activityQuestion: (s) => leisure.activityQuestion(s, c),
+    syncChronicle: (s) => synchronise(s, c),
+    exportChronicle: historyText,
     choose: (s, choice, id = c.events[0]?.id) => story.choose(s, choice, id, c),
     pendingEvents: (s) => story.pendingEvents(s, c),
     awards: (s) => awardSystem(s, c),
@@ -73,9 +96,45 @@ export function createEngine(c = CATALOG) {
     ascend: (s, now = Date.now()) => ascension.ascend(s, c, state.fresh, now),
     buyAscension: (s, id) => ascension.buyAscension(s, id, c),
   };
+  for (const key of [
+    "buy",
+    "tick",
+    "offline",
+    "gather",
+    "research",
+    "choose",
+    "develop",
+    "resolveProposal",
+    "upgradeResidence",
+    "automate",
+    "awards",
+    "buyCosmetic",
+    "activityMove",
+    "ascend",
+  ]) {
+    const original = api[key];
+    api[key] = (s, ...args) => {
+      const result = original(s, ...args);
+      if (result !== false) synchronise(s, c);
+      return result;
+    };
+  }
+  return api;
 }
 export const engine = createEngine();
 export const {
+  capacity,
+  assigned,
+  projectRates,
+  configureProject,
+  comfort,
+  buyCosmetic,
+  equipCosmetic,
+  startActivity,
+  activityMove,
+  activityQuestion,
+  syncChronicle,
+  exportChronicle,
   fresh,
   valid,
   decodeSave,

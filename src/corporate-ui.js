@@ -1,4 +1,4 @@
-import { CORPORATE, BUILDINGS, POLICIES } from "./content.js";
+import { CATALOG, CORPORATE, BUILDINGS, POLICIES } from "./content.js";
 import {
   autonomy,
   departmentCost,
@@ -18,7 +18,7 @@ export function policyControl(s, p) {
   return `<div class="toggle-row">${icon(p.icon)}<div class="toggle-text"><strong>${p.name}</strong><p>${p.description}${paused ? " · Department paused." : ""}</p></div><button class="toggle" role="switch" aria-label="${p.name}" aria-checked="${s.policies[p.id]}" data-policy="${p.id}" ${policyUnlocked(s, p.id) ? "" : "disabled"}></button></div>`;
 }
 export function reserves(s) {
-  return `<div class="card budget-card"><div><h3>Executive reserves</h3><p>Automatic purchases keep these balances available. Your manual orders can spend them.</p></div><label>Resource reserve<input id="resource-reserve" inputmode="decimal" type="number" min="0" max="1e100" value="${s.corporate.reserve}"></label><label>Knowledge reserve<input id="science-reserve" inputmode="decimal" type="number" min="0" max="1e100" value="${s.corporate.scienceReserve}"></label><button class="btn secondary" data-corporate="save-reserves">Save reserves</button></div>`;
+  return `<div class="card budget-card"><div><h3>Executive reserves</h3><p>Automatic purchases keep these balances available. Your manual orders can spend them.</p></div><label>Resource reserve<input id="resource-reserve" inputmode="decimal" type="number" min="0" max="1e100" value="${s.corporate.reserve}"></label><label>Knowledge reserve<input id="science-reserve" inputmode="decimal" type="number" min="0" max="1e100" value="${s.corporate.scienceReserve}"></label><button class="btn secondary" data-corporate="save-reserves">Save reserves</button>${s.research.includes("accounting") ? `<div class="budget-presets"><button class="btn secondary" data-budget-preset="60">Reserve 1 minute of output</button><button class="btn secondary" data-budget-preset="300">Reserve 5 minutes of output</button></div>` : ""}</div>`;
 }
 export function departments(s) {
   const a = autonomy(s);
@@ -82,5 +82,5 @@ export function executiveProposals(s) {
   }`;
 }
 export function briefingView(report) {
-  return `<div class="eyebrow">EXECUTIVE BRIEFING · WHILE YOU WERE AWAY</div><p class="dialog-copy">Production credited for ${Math.floor(report.seconds / 60)} minutes, capped at eight hours.</p><div class="briefing-totals"><strong>+${fmt(report.reward)}<small>resources</small></strong><strong>+${fmt(report.research)}<small>research / knowledge</small></strong></div><p class="dialog-copy">Includes ${fmt(report.knowledge)} knowledge generated directly by laboratories. No purchases, research spending, proposals or decisions were made while you were away.</p>${report.pendingEvents.length || report.proposals.length ? `<p class="dialog-copy">Awaiting your authority:</p><ul class="briefing-list">${[...report.pendingEvents, ...report.proposals].map((name) => `<li>${name}</li>`).join("")}</ul>` : '<p class="dialog-copy">No outstanding decisions are on your desk.</p>'}<button class="btn" data-action="close-dialog">Back to the bath</button>`;
+  return `<div class="eyebrow">EXECUTIVE BRIEFING · WHILE YOU WERE AWAY</div><p class="dialog-copy">Production credited for ${Math.floor(report.seconds / 60)} minutes, capped at eight hours.</p><div class="briefing-totals"><strong>+${fmt(report.reward)}<small>resources</small></strong><strong>+${fmt(report.research)}<small>research / knowledge</small></strong></div><p class="dialog-copy">Includes ${fmt(report.knowledge)} knowledge generated directly by laboratories. No purchases, research spending, proposals or decisions were made while you were away.</p>${report.completed?.length ? `<p class="dialog-copy">Explicitly funded projects completed: ${report.completed.map((id) => CATALOG.research.find((t) => t.id === id)?.name || id).join(", ")}. No new projects were initiated.</p>` : ""}${report.pendingEvents.length || report.proposals.length ? `<p class="dialog-copy">Awaiting your authority:</p><ul class="briefing-list">${[...report.pendingEvents, ...report.proposals].map((name) => `<li>${name}</li>`).join("")}</ul>` : '<p class="dialog-copy">No outstanding decisions are on your desk.</p>'}<button class="btn" data-action="close-dialog">Back to the bath</button>`;
 }

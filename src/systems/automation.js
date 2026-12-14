@@ -44,11 +44,20 @@ export function automate(s, c) {
       const mode =
         org.departments.research.level >= 2 ? org.researchPriority : "catalog";
       const options = c.research.filter(
-        (t) => canResearch(s, t, c) && s.science - t.cost >= org.scienceReserve,
+        (t) =>
+          !t.project &&
+          canResearch(s, t, c) &&
+          s.science - t.cost >= org.scienceReserve,
       );
       if (mode === "cheapest") options.sort((a, b) => a.cost - b.cost);
       if (mode === "corporate")
         options.sort((a, b) => b.era - a.era || a.cost - b.cost);
+      if (s.scientific.priority !== "balanced")
+        options.sort(
+          (a, b) =>
+            Number(b.discipline === s.scientific.priority) -
+            Number(a.discipline === s.scientific.priority),
+        );
       if (options[0]) research(s, options[0].id, c);
     }
     if (p.action === "events")
