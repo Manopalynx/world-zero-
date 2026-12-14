@@ -204,7 +204,7 @@ export function approve(s, id, options = {}, c) {
     kind,
     status: "queued",
     priority: 1,
-    shareBudget: !!options.shareBudget,
+    shareBudget: !standing && !!options.shareBudget,
     resumePending: false,
     progress: 0,
     index: 0,
@@ -406,7 +406,7 @@ function remainingCost(s, p, c, key) {
     );
 }
 function poolBudget(s, p, key, needed, c) {
-  if (s.ai.authority < 3 || !p.shareBudget) return;
+  if (s.ai.authority < 3 || !p.shareBudget || p.kind === "standing") return;
   for (const donor of s.ai.programmes) {
     if (
       donor.id === p.id ||

@@ -948,6 +948,11 @@ document.addEventListener("click", (event) => {
   }
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "ai-standing" && $("ai-share-budget")) {
+    $("ai-share-budget").disabled = event.target.checked;
+    if (event.target.checked) $("ai-share-budget").checked = false;
+    return;
+  }
   if (event.target.id === "ai-authority") {
     aiAuthority(s, Number(event.target.value));
     save();

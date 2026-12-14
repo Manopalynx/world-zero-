@@ -127,7 +127,7 @@ export async function intelligenceFlow(page, url, label = "intelligence") {
   await page.locator("#ai-money-budget").fill("100000000");
   await page.locator("#ai-standing").check();
   await page.locator("#ai-cycles").fill("2");
-  await page.locator("#ai-share-budget").check();
+  assert.ok(await page.locator("#ai-share-budget").isDisabled());
   await activate(page.locator('[data-ai-authorise="infrastructure"]'));
   await page.clock.fastForward(100000);
   state = await saved();

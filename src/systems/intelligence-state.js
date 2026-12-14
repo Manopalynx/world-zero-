@@ -169,6 +169,7 @@ export function validAI(a, c, num, played) {
       ].includes(p.status) ||
       !integer(p.priority, 2) ||
       typeof p.shareBudget !== "boolean" ||
+      (p.kind === "standing" && (!template.standing || p.shareBudget)) ||
       typeof p.resumePending !== "boolean" ||
       !num(p.progress) ||
       p.progress > 3600 ||

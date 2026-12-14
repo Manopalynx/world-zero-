@@ -435,3 +435,30 @@ test("inactive or future-dated AI records cannot masquerade as a valid saved civ
   assert.equal(e.valid(inactive), false);
   assert.equal(p.status, "completed");
 });
+test("standing mandates cannot receive Executive transfers or silently expand their fixed budget", () => {
+  const s = director();
+  s.ai.stats.completed = 5;
+  s.research.push("executive_coordination", "standing_objectives");
+  s.owned.data_centre = 2;
+  e.aiAuthority(s, 4);
+  const donor = e.aiApprove(s, "compute", {
+    money: 100000000,
+    shareBudget: true,
+  });
+  const p = e.aiApprove(s, "economy", {
+    money: 1,
+    standing: true,
+    cycles: 2,
+    shareBudget: true,
+  });
+  assert.equal(p.shareBudget, false);
+  e.tick(s, 5);
+  assert.equal(p.transferIn.money, 0);
+  assert.equal(p.funded.money, 1);
+  assert.equal(p.spent.money, 0);
+  assert.equal(donor.transferOut.money, 0);
+  assert.match(p.blocker, /Budget insufficient/);
+  const forged = structuredClone(s);
+  forged.ai.programmes[1].shareBudget = true;
+  assert.equal(e.valid(forged), false);
+});
