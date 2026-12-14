@@ -292,3 +292,17 @@ export function recommendations(s, c) {
       return score(b) - score(a);
     });
 }
+
+export const reviewSignature = (s, id, c) => {
+  const p = plan(s, id, c);
+  return JSON.stringify(
+    p
+      ? {
+          authority: s.ai.authority,
+          tasks: p.tasks,
+          compute: p.compute,
+          blocker: p.blocker,
+        }
+      : null,
+  );
+};

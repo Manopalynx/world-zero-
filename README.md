@@ -30,6 +30,21 @@ The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, d
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
+## Commission 005 · v0.7.0
+
+A persistent, inspectable resource bar follows the chairman through every department. Construction gains remembered categories, search, filters, sorting and reserve-safe ×1/×10/Max purchasing. The Corporate executive desk consolidates real work, budgets, blockers and decisions; Intelligence adds Mara's briefing and direct programme controls.
+
+Visit the residence to arrange optional decorations, choose bathing environments and display earned historical objects. Eight authored conversation topics, additional contextual dialogue and three domestic story events develop the character. Bounded statistics chart the shift from manual gathering to advanced infrastructure, with honest historical coverage for existing saves. Optional local procedural sound has separate ambience/effects controls and starts only after a player gesture.
+
+[Commission report, design decisions and verification](docs/commission-005.md) · [Content authoring](docs/architecture.md)
+
+```sh
+npm run test:executive
+node scripts/simulate-executive.js
+```
+
+Schema 7 preserves existing progress, active/completed programmes and their budgets. Earlier historical attribution remains unknown. The eight-hour offline cap, five eras, GitHub Pages hosting and local save/export model remain in place. Interstellar and ascension are disabled.
+
 ## Commission 004 · v0.6.0
 
 The fifth era introduces a named local intelligence, strategic programmes with reserved budgets, reversible authority, reusable Compute, safe authorised offline execution and the Planetary Automation Project. Eight buildings and fourteen projects extend the existing civilisation. Interstellar and ascension remain disabled.

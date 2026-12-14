@@ -1,3 +1,4 @@
+import { spend, add } from "./statistics.js";
 import { available } from "./progression.js";
 import { modified } from "./rules.js";
 import { record } from "./history.js";
@@ -40,10 +41,11 @@ export function canStart(s, t, c) {
     capacity(s, c) > assigned(s)
   );
 }
-export function start(s, id, c) {
+export function start(s, id, c, origin = "manual") {
   const t = c.research.find((t) => t.id === id);
   if (!canStart(s, t, c)) return false;
   s.science -= t.cost;
+  spend(s, "knowledge", t.cost, origin);
   s.scientific.projects[id] = {
     progress: 0,
     allocation: 1,
@@ -108,6 +110,7 @@ export function finish(s, id, c) {
     return false;
   }
   s.research.push(id);
+  if (s.statistics) add(s.statistics, "projects", 1);
   delete s.scientific.projects[id];
   record(s, "discovery", id, "Completed " + t.name, t.desc);
   return true;

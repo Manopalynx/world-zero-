@@ -1,3 +1,4 @@
+import { spend } from "./statistics.js";
 import { POLICIES } from "../data/automation.js";
 import { RESEARCH } from "../data/research.js";
 import { CORPORATE } from "../data/corporate.js";
@@ -105,7 +106,9 @@ export function canDevelop(s, id, c) {
 }
 export function develop(s, id, c) {
   if (!canDevelop(s, id, c)) return false;
-  s.money -= departmentCost(s, id, c);
+  const price = departmentCost(s, id, c);
+  s.money -= price;
+  spend(s, "organisation", price);
   s.corporate.departments[id].level++;
   return true;
 }

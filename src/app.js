@@ -1,3 +1,24 @@
+import { Soundscape, soundControls } from "./audio.js";
+import { PANELS } from "./systems/experience.js";
+import {
+  resourceDock,
+  updateLedger,
+  knowledgeVisible,
+  resourceDetail,
+  constructionView,
+  dashboardView,
+  residenceView,
+  statisticsView,
+  conversationsView,
+} from "./executive-ui.js";
+import {
+  quote,
+  buyMany,
+  buyDecor,
+  customise,
+  converse,
+  statisticsReport,
+} from "./engine.js";
 import {
   avatar,
   programmeProgress,
@@ -33,6 +54,7 @@ import {
   activateAI,
   compute,
   aiPlan,
+  aiQuote,
   aiAuthority,
   aiRefresh,
   aiApprove,
@@ -115,13 +137,15 @@ const loaded = store.load();
 let s = loaded.state,
   storage = !loaded.unavailable && !loaded.blocked,
   view = "world",
-  empirePanel = "automation",
+  empirePanel = era(s) >= 3 ? s.experience.panel : "automation",
   lastTick = Date.now(),
   lastAuto = 0,
   saveAt = 0,
   line = 0,
   researchFilter = "all",
   showCompleted = false;
+const sound = new Soundscape();
+let ledgerShape = "";
 const initialMessage = loaded.message;
 const away = offline(s, Date.now());
 expireChallenge(s, Date.now());
@@ -203,19 +227,58 @@ function checkAwards() {
 }
 function shell() {
   $("app").innerHTML =
-    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.6</span></div></div></aside><main class="content"><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Available resources</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.6.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
+    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.7</span></div></div></aside><main class="content"><div id="persistent-resources">${resourceDock(s)}</div><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Resource wallet</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.7.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
   render();
   updateSave();
 }
 function render() {
+  const focused = document.activeElement?.id;
+  const selection =
+    focused === "construction-search"
+      ? [
+          document.activeElement.selectionStart,
+          document.activeElement.selectionEnd,
+        ]
+      : null;
   aiRefresh(s);
+  sound.preferences = { ...s.experience.audio };
+  sound.environment(era(s), view === "empire" && empirePanel === "residence");
+  sound.apply();
   const e = era(s);
   applyEraTheme(e);
+  document.body.dataset.currentScreen = view;
+  document.body.dataset.currentPanel = empirePanel;
   const d = ERAS[e],
     h =
       view === "world"
         ? [`ERA 0${e + 1} · ${d.name}`, d.title, d.description]
-        : headings[view];
+        : view === "empire" &&
+            ["dashboard", "residence", "conversations", "statistics"].includes(
+              empirePanel,
+            )
+          ? {
+              dashboard: [
+                "CHALK INDUSTRIES · EXECUTIVE OFFICE",
+                "The executive desk.",
+                "Review the work. Make a decision. Return to the soup.",
+              ],
+              residence: [
+                "THE CHAIRMAN · PERSONAL TIME",
+                "A place to do less.",
+                "A few beautiful things, chosen simply because you want them.",
+              ],
+              conversations: [
+                "INTELLIGENCE · OFF THE AGENDA",
+                "A little conversation.",
+                "An intelligence. A mammal. No meeting minutes required.",
+              ],
+              statistics: [
+                "CHALK INDUSTRIES · CIVILISATION ANALYSIS",
+                "A history of doing less.",
+                "The measured transition from manual labour to an autonomous civilisation.",
+              ],
+            }[empirePanel]
+          : headings[view];
   $("page-heading").innerHTML =
     `<div class="page-heading"><div><div class="eyebrow"><span class="line"></span>${h[0]}</div><h1>${h[1]}</h1><p class="subtitle">${h[2]}</p></div><span class="era-badge">${icon("leaf")} ${d.name}</span></div>`;
   document.querySelectorAll("[data-view]").forEach((b) => {
@@ -232,6 +295,14 @@ function render() {
   };
   $("screen").innerHTML = screens[view]();
   update();
+  const strip = document.querySelector(".empire-tabs"),
+    active = strip?.querySelector('[aria-pressed="true"]');
+  if (active && strip.scrollWidth > strip.clientWidth)
+    strip.scrollLeft = Math.max(0, active.offsetLeft - strip.offsetLeft - 8);
+  if (selection && $(focused)) {
+    $(focused).focus({ preventScroll: true });
+    $(focused).setSelectionRange(...selection);
+  }
 }
 function progress() {
   const d = ERAS[era(s)];
@@ -240,6 +311,9 @@ function progress() {
 function worldView() {
   const e = era(s);
   return (
+    (era(s) >= 3
+      ? `<div class="world-executive-links"><button class="btn" data-goto="dashboard">Executive dashboard ↗</button><button class="btn secondary" data-goto="residence">Visit the residence ↗</button></div>`
+      : `<div class="world-executive-links"><button class="btn secondary" data-goto="residence">A little personal comfort ↗</button></div>`) +
     aiWorld(s) +
     `<div class="world-grid"><section class="world-col" aria-label="Your living settlement"><div class="active-frenzy" id="frenzy-banner" ${!s.activeChallenge ? "hidden" : ""}><strong>${CHALLENGES.find((x) => x.id === s.activeChallenge?.id)?.name || "Challenge"}</strong><span id="frenzy-status"></span></div><div class="card world-card"><div class="world-top"><span class="world-label">${ERAS[e].world.label}</span><span class="world-weather">${icon("sun")} Pleasantly unproductive</span></div><div id="world-art">${world(s)}</div><details class="infrastructure-index"><summary>Inspect your infrastructure</summary><div>${
       BUILDINGS.filter((b) => s.owned[b.id] > 0)
@@ -279,11 +353,14 @@ function storyView() {
   );
 }
 function buildView() {
-  const e = era(s);
-  return `<section class="card build-department"><div class="card-heading"><h2>${icon("tool")} Build your civilisation</h2><small>BUY ×1</small></div><p class="build-desc">Make yourself comfortable. Then make someone else do the work.</p><div class="buildings">${BUILDINGS.map((b) => `<button class="building ${available(s, b) ? "" : "locked"}" data-buy="${b.id}" title="${b.desc}"><span class="building-icon">${icon(available(s, b) ? b.icon : "lock")}</span><span class="building-text"><strong>${b.name}</strong><small>${b.desc}</small><small>${b.era > e ? "Era 0" + (b.era + 1) + " · " + ERAS[b.era].short : "+" + fmt(unitRate(s, b)) + " resources / sec" + (b.knowledge ? " · +" + fmt(b.knowledge) + " base knowledge / sec" : "") + " · Owned " + s.owned[b.id]}</small>${!available(s, b) && b.unlockText ? `<small class="unlock-hint">${b.unlockText}</small>` : ""}</span><span class="building-buy">${icon("resource")}<span class="cost">${fmt(cost(s, b.id))}</span><small>${available(s, b) ? "RESOURCES" : "LOCKED"}</small></span></button>`).join("")}</div><div class="build-footer">All purchases are ethically questionable. And permanent.</div></section>`;
+  return constructionView(s);
 }
 function empireView() {
   const panels = {
+    dashboard: () => dashboardView(s),
+    residence: () => residenceView(s),
+    statistics: () => statisticsView(s),
+    conversations: () => conversationsView(s),
     automation: automationView,
     investments: () => executiveProposals(s),
     achievements: achievementsView,
@@ -294,11 +371,15 @@ function empireView() {
     directorate: () => directorateView(s),
   };
   return `<div class="empire-tabs" role="group" aria-label="Empire departments">${[
+    ...(era(s) >= 3 ? [["dashboard", "Executive desk"]] : []),
     ["automation", s.owned.chalk_hq ? "Departments" : "Automation"],
     ["investments", "Executive proposals"],
     ["achievements", "Achievements"],
     ["proposals", "R&D proposals"],
+    ["residence", "Residence"],
     ["chairman", "The chairman"],
+    ["statistics", "Statistics"],
+    ...(s.ai.active ? [["conversations", "Conversations"]] : []),
     ["chronicle", "Chronicle"],
     ...(era(s) >= 3 ? [["directorate", "Intelligence Directorate"]] : []),
     ["ascension", "Ascension"],
@@ -322,6 +403,16 @@ function proposalsView() {
   return `<form id="proposal-form" class="card proposal-form"><div class="field"><label for="proposal-type">Department</label><select id="proposal-type"><option>New building</option><option>Story event</option><option>Research & automation</option><option>General improvement</option><option>Bug report</option></select></div><div class="field"><label for="proposal-title">Give your proposal a name</label><input id="proposal-title" maxlength="100" placeholder="e.g. The interdimensional soup pipeline" required></div><div class="field"><label for="proposal-body">Convince the administration</label><textarea id="proposal-body" maxlength="6000" placeholder="What does it do? Why does the mammal need it? Is the bathtub involved?" required></textarea></div><button class="btn" type="submit">Prepare GitHub proposal ${icon("arrow")}</button><p class="form-note">Opens a prefilled GitHub Issue for you to review and submit. A GitHub account is required. Nothing is sent automatically. Accepted contributions can be credited in the game.</p></form>`;
 }
 function update() {
+  const shape = knowledgeVisible(s) + ":" + s.ai.active;
+  if (shape !== ledgerShape) {
+    $("persistent-resources").innerHTML = resourceDock(s);
+    ledgerShape = shape;
+  }
+  updateLedger(s);
+  document.querySelectorAll("[data-decor]").forEach((b) => {
+    const d = CATALOG.experience.decor.find((d) => d.id === b.dataset.decor);
+    b.disabled = !available(s, d) || s.money - d.cost < s.corporate.reserve;
+  });
   const processing = compute(s);
   document
     .querySelectorAll("[data-ai-compute]")
@@ -420,11 +511,20 @@ function update() {
       0,
     );
   for (const b of document.querySelectorAll("[data-buy]")) {
-    const item = BUILDINGS.find((x) => x.id === b.dataset.buy);
-    b.disabled =
-      !available(s, item) ||
-      s.money < cost(s, item.id) ||
-      s.owned[item.id] >= (item.limit ?? 10000);
+    const q = quote(s, b.dataset.buy, s.experience.build.quantity);
+    b.disabled = !q.count;
+    b.querySelector(".buy-quantity").textContent = q.count
+      ? "Buy ×" + q.count
+      : available(
+            s,
+            BUILDINGS.find((x) => x.id === b.dataset.buy),
+          )
+        ? "Unavailable"
+        : "Locked";
+    b.querySelector(".cost").textContent = fmt(
+      q.count ? q.spent : cost(s, b.dataset.buy),
+    );
+    b.querySelector(".purchase-reason").textContent = q.reason;
   }
   for (const b of document.querySelectorAll("[data-tech]"))
     b.disabled = !canResearch(
@@ -516,26 +616,26 @@ function update() {
         : "Start challenge";
   });
 }
+function scrollKey() {
+  return view === "empire" ? empirePanel : view;
+}
+function rememberScroll() {
+  s.experience.scroll[scrollKey()] = Math.min(1e7, Math.max(0, window.scrollY));
+}
 function go(id) {
-  if (["chronicle", "chairman", "directorate"].includes(id)) {
+  rememberScroll();
+  if (PANELS.includes(id)) {
     empirePanel = id;
     id = "empire";
   }
-  if (
-    [
-      "automation",
-      "investments",
-      "achievements",
-      "proposals",
-      "ascension",
-    ].includes(id)
-  ) {
-    empirePanel = id;
-    id = "empire";
-  }
+  if (!nav.some(([key]) => key === id)) return;
+  s.experience.panel = empirePanel;
   view = id;
   render();
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({
+    top: s.experience.scroll[scrollKey()] || 0,
+    behavior: "instant",
+  });
 }
 
 function float(n, event) {
@@ -551,14 +651,15 @@ function float(n, event) {
 }
 function openDialog(title, body) {
   $("dialog").innerHTML =
-    `<div class="dialog-top"><h2>${title}</h2><button class="round-btn" data-action="close-dialog" aria-label="Close dialog">${icon("close")}</button></div>${body}`;
+    `<div class="dialog-sticky"><div class="dialog-top"><h2>${title}</h2><button class="round-btn" data-action="close-dialog" aria-label="Close dialog">${icon("close")}</button></div>${resourceDock(s, true)}</div>${body}`;
   $("dialog").showModal();
+  updateLedger(s);
 }
 function settings() {
   save();
   openDialog(
     "The administration",
-    `<p class="dialog-copy">Your empire saves automatically in this browser. Keep a portable backup for another device, or whenever the mammal distrusts technology.</p><p class="dialog-copy">${storage ? "Local saving is available." : "Local saving is unavailable. Please export a backup."} Offline production is capped at 8 hours. Original and previous release saves are migrated automatically.</p><div class="dialog-actions">${store.blocked ? (store.recoveryData !== null ? `<button class="btn" data-action="export-original">Export preserved save</button>` : "") : `<button class="btn" data-action="export">Export save</button>`}<button class="btn secondary" data-action="import">Import save</button></div><div class="dialog-divider"><button class="text-btn" data-action="help">How to play ${icon("help")}</button></div><div class="dialog-divider"><button class="text-btn" data-action="reset">Begin a new civilisation</button><small>Erases this browser’s current progress after confirmation.</small></div>`,
+    `<p class="dialog-copy">Your empire saves automatically in this browser. Keep a portable backup for another device, or whenever the mammal distrusts technology.</p><p class="dialog-copy">${storage ? "Local saving is available." : "Local saving is unavailable. Please export a backup."} Offline production is capped at 8 hours. Original and previous release saves are migrated automatically.</p><div class="dialog-actions">${store.blocked ? (store.recoveryData !== null ? `<button class="btn" data-action="export-original">Export preserved save</button>` : "") : `<button class="btn" data-action="export">Export save</button>`}<button class="btn secondary" data-action="import">Import save</button></div>${soundControls(s.experience.audio)}<div class="dialog-divider"><button class="text-btn" data-action="help">How to play ${icon("help")}</button></div><div class="dialog-divider"><button class="text-btn" data-action="reset">Begin a new civilisation</button><small>Erases this browser’s current progress after confirmation.</small></div>`,
   );
 }
 function exportSave() {
@@ -581,7 +682,8 @@ function help() {
     `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">6. Research branches across five disciplines. Establish a laboratory and R&D department to fund timed projects, assign capacity and choose a programme focus. Only projects you fund can progress offline; the programme never starts another project for you.</p><p class="dialog-copy">7. Inspect buildings in the world, visit the chairman for personal comforts, or open Story for voluntary puzzles and your exportable civilisation chronicle.</p><p class="dialog-copy">This release includes five eras. Intelligence requires scientific and organisational readiness plus explicit activation. Approved AI programmes may execute offline, within reserved budgets and the eight-hour cap. Interstellar and ascension remain disabled.</p>`,
   );
 }
-let pendingImport = null;
+let pendingImport = null,
+  pendingAIReview = null;
 document.addEventListener("click", (event) => {
   const infrastructure = event.target.closest("[data-world-building]");
   if (infrastructure) {
@@ -601,6 +703,61 @@ document.addEventListener("click", (event) => {
   }
   const b = event.target.closest("button");
   if (!b || b.disabled) return;
+  if (b.dataset.resource) {
+    openDialog(
+      b.dataset.resource === "compute"
+        ? "Computational capacity"
+        : b.dataset.resource === "money"
+          ? "Resource ledger"
+          : "Knowledge ledger",
+      resourceDetail(s, b.dataset.resource),
+    );
+    return;
+  }
+  if (b.dataset.quantity) {
+    s.experience.build.quantity = b.dataset.quantity;
+    save();
+    render();
+    return;
+  }
+  if (b.dataset.decor) {
+    if (buyDecor(s, b.dataset.decor)) {
+      save();
+      sound.effect("build");
+      toast("A little more civilisation to enjoy.");
+      render();
+    }
+    return;
+  }
+  if (b.dataset.conversation) {
+    if (converse(s, b.dataset.conversation, b.dataset.response)) {
+      save();
+      sound.effect("story");
+      render();
+    }
+    return;
+  }
+  if (b.hasAttribute("data-export-statistics")) {
+    downloadText(
+      statisticsReport(s),
+      "mammal-statistics.json",
+      "application/json",
+    );
+    return;
+  }
+  if (b.hasAttribute("data-sound-enable")) {
+    s.experience.audio.muted = false;
+    sound.gesture(s.experience.audio).then((ok) => {
+      if ($("sound-status"))
+        $("sound-status").textContent = ok
+          ? "Sound enabled. A quieter kind of progress."
+          : "Audio is unavailable in this browser.";
+    });
+    const mute = document.querySelector('[data-sound="muted"]');
+    if (mute) mute.checked = false;
+    save();
+    return;
+  }
   if (b.hasAttribute("data-ai-birth")) {
     openDialog("The birth of intelligence", birthView(s));
     return;
@@ -615,6 +772,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (b.dataset.aiReview) {
+    pendingAIReview = aiQuote(s, b.dataset.aiReview);
     openDialog(
       "Review a strategic instruction",
       approvalView(s, b.dataset.aiReview),
@@ -622,7 +780,17 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (b.dataset.aiAuthorise) {
+    if (pendingAIReview !== aiQuote(s, b.dataset.aiAuthorise)) {
+      pendingAIReview = aiQuote(s, b.dataset.aiAuthorise);
+      openDialog(
+        "Updated strategic instruction",
+        `<p class="ai-blocker">The civilisation changed while this review was open. Please review the current tasks and budgets before authorising.</p>` +
+          approvalView(s, b.dataset.aiAuthorise),
+      );
+      return;
+    }
     const p = aiApprove(s, b.dataset.aiAuthorise, {
+      expected: pendingAIReview,
       money: Number($("ai-money-budget").value),
       science: Number($("ai-science-budget").value),
       standing: !!$("ai-standing")?.checked,
@@ -726,8 +894,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (b.dataset.panel) {
-    empirePanel = b.dataset.panel;
-    render();
+    go(b.dataset.panel);
     return;
   }
   if (b.dataset.view) {
@@ -866,14 +1033,20 @@ document.addEventListener("click", (event) => {
     rewardChallenge("gather");
   }
 
-  if (b.dataset.buy && buy(s, b.dataset.buy)) {
-    changed = true;
-    rewardChallenge("build");
-    render();
+  if (b.dataset.buy) {
+    const purchase = buyMany(s, b.dataset.buy, s.experience.build.quantity);
+    if (purchase) {
+      changed = true;
+      for (let i = 0; i < purchase.count && s.activeChallenge; i++)
+        rewardChallenge("build");
+      sound.effect("build");
+      render();
+    }
   }
   if (b.dataset.tech && research(s, b.dataset.tech)) {
     changed = true;
     if (s.research.includes(b.dataset.tech)) rewardChallenge("research");
+    sound.effect("discovery");
     toast(
       (s.scientific.projects[b.dataset.tech]
         ? "Project authorised. "
@@ -947,7 +1120,60 @@ document.addEventListener("click", (event) => {
     save();
   }
 });
+let searchTimer;
+document.addEventListener("input", (event) => {
+  if (event.target.id === "construction-search") {
+    s.experience.build.query = event.target.value.slice(0, 100);
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      save();
+      render();
+    }, 160);
+  }
+  if (event.target.dataset.sound && event.target.type === "range") {
+    const key = event.target.dataset.sound;
+    s.experience.audio[key] = Number(event.target.value);
+    document.querySelector(`[data-volume="${key}"]`).textContent =
+      event.target.value + "%";
+    sound.gesture(s.experience.audio);
+    save();
+  }
+});
+document.addEventListener(
+  "toggle",
+  (event) => {
+    const d = event.target;
+    if (!d.matches?.("[data-category]")) return;
+    const i = Number(d.dataset.category),
+      p = s.experience.build;
+    p.collapsed = p.collapsed.filter((n) => n !== i);
+    if (!d.open) p.collapsed.push(i);
+  },
+  true,
+);
 document.addEventListener("change", (event) => {
+  const t = event.target;
+  if (t.dataset.buildPref) {
+    s.experience.build[t.dataset.buildPref] =
+      t.type === "checkbox" ? t.checked : t.value;
+    save();
+    render();
+    return;
+  }
+  if (t.dataset.residence) {
+    customise(s, t.dataset.residence, t.value);
+    save();
+    render();
+    return;
+  }
+  if (t.dataset.sound) {
+    s.experience.audio[t.dataset.sound] =
+      t.type === "checkbox" ? t.checked : Number(t.value);
+    sound.gesture(s.experience.audio);
+    save();
+    return;
+  }
+
   if (event.target.id === "ai-standing" && $("ai-share-budget")) {
     $("ai-share-budget").disabled = event.target.checked;
     if (event.target.checked) $("ai-share-budget").checked = false;
@@ -998,7 +1224,7 @@ $("import").addEventListener("change", async (event) => {
   try {
     const file = event.target.files[0];
     if (!file) return;
-    if (file.size > 100000) throw Error();
+    if (file.size > 1000000) throw Error();
     const decoded = decodeSave(await file.text());
     if (!decoded.ok) throw Error();
     const imported = decoded.state;
@@ -1024,7 +1250,7 @@ document.addEventListener("submit", (event) => {
   url.searchParams.set("title", `[${type}] ${title}`);
   url.searchParams.set(
     "body",
-    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.6.0`,
+    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.7.0`,
   );
   window.open(url.href, "_blank", "noopener");
 });
@@ -1074,7 +1300,7 @@ setInterval(() => {
   if (
     beforeProposals !== JSON.stringify(s.corporate.proposals) &&
     view === "empire" &&
-    empirePanel === "investments"
+    ["investments", "dashboard"].includes(empirePanel)
   )
     render();
   lastTick = now;
@@ -1112,7 +1338,9 @@ setInterval(() => {
   if (
     (aiBefore !== aiStamp() &&
       ((view === "empire" &&
-        ["directorate", "chronicle", "chairman"].includes(empirePanel)) ||
+        ["directorate", "chronicle", "chairman", "dashboard"].includes(
+          empirePanel,
+        )) ||
         view === "world")) ||
     (ownedBefore !== JSON.stringify(s.owned) &&
       ["world", "build"].includes(view)) ||
@@ -1123,7 +1351,10 @@ setInterval(() => {
   syncChronicle(s);
   maybeEraTransition();
   const newAwards = awards(s);
-  for (const a of newAwards) toast("Achievement · " + a.name);
+  for (const a of newAwards) {
+    toast("Achievement · " + a.name);
+    sound.effect("achievement");
+  }
   if (
     (changed && view !== "empire") ||
     (newAwards.length && view === "empire" && empirePanel === "achievements")
@@ -1140,6 +1371,7 @@ setInterval(() => {
   $("incidental").textContent = LINES[line];
 }, 20000);
 document.addEventListener("visibilitychange", () => {
+  sound.visibility(document.hidden);
   if (!document.hidden) {
     const now = Date.now(),
       report = offline(s, now);
@@ -1161,7 +1393,11 @@ document.addEventListener("visibilitychange", () => {
     save();
   }
 });
-window.addEventListener("pagehide", save);
+window.addEventListener("pagehide", () => {
+  rememberScroll();
+  save();
+  sound.visibility(true);
+});
 shell();
 if (!loaded.blocked) save();
 if (initialMessage) toast(initialMessage);
@@ -1209,9 +1445,9 @@ function exportOriginal() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function downloadText(text, name) {
+function downloadText(text, name, type = "text/plain") {
   const url = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" }),
+    new Blob([text], { type: type + ";charset=utf-8" }),
   );
   const a = document.createElement("a");
   a.href = url;

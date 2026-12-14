@@ -23,8 +23,12 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: node scripts/simulate-executive.js
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:safari
+      - run: npm run test:executive
+        env:
+          PLAYWRIGHT_BUNDLED: "1"
       - run: npm run test:intelligence
         env:
           PLAYWRIGHT_BUNDLED: "1"

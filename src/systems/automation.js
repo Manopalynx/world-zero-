@@ -41,7 +41,7 @@ export function automate(s, c) {
         );
       // Reserves constrain automatic spending only. A chosen target can be saved for.
       if (options[0] && s.money - cost(s, options[0].id, c) >= org.reserve)
-        buy(s, options[0].id, c);
+        buy(s, options[0].id, c, "department");
     }
     if (p.action === "research") {
       const mode =
@@ -62,7 +62,7 @@ export function automate(s, c) {
             Number(b.discipline === s.scientific.priority) -
             Number(a.discipline === s.scientific.priority),
         );
-      if (options[0]) research(s, options[0].id, c);
+      if (options[0]) research(s, options[0].id, c, "department");
     }
     if (p.action === "events")
       for (const event of pendingEvents(s, c)) {
