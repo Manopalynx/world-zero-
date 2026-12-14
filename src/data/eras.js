@@ -42,7 +42,7 @@ export const ERAS = [
   {
     name: "Industrial Mammal",
     short: "Industrial",
-    goal: null,
+    goal: 1000000,
     title: "Progress, on an industrial scale.",
     description: "The smoke is a sign of progress. Probably.",
     quote: "“Factory make dinner. Mammal make appointments.”",
@@ -60,13 +60,23 @@ export const ERAS = [
     },
   },
   {
+    id: "corporate",
     name: "Chalk Industries",
     short: "Corporate",
-    future: true,
-    id: "corporate",
     unlock: {
       stat: "total",
-      gte: null,
+      gte: 1000000,
+    },
+    goal: null,
+    title: "Management manages management.",
+    description: "Hard work hard. Machine do work. Management drink coconut.",
+    quote: "“Mammal hire manager. Manager hire manager. Finally, progress.”",
+    hq: "The chairman’s private residence",
+    world: {
+      label: "CHALK INDUSTRIES · CORPORATE CAMPUS",
+      status: "The bath has its own cost centre.",
+      description: "corporate campus",
+      sky: "#b9d3c2",
     },
   },
   {

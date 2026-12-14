@@ -5,6 +5,8 @@ if ("serviceWorker" in navigator) {
     const registration = await navigator.serviceWorker.register("./sw.js", {
       updateViaCache: "none",
     });
+    if (!registration.installing && !registration.waiting)
+      await registration.update();
     const worker = registration.installing || registration.waiting;
     if (worker && worker.state !== "activated")
       await new Promise((resolve, reject) => {
@@ -30,5 +32,5 @@ if ("serviceWorker" in navigator) {
 }
 // Refresh the stylesheet through the active worker alongside the new engine.
 const stylesheet = document.querySelector('link[rel="stylesheet"]');
-stylesheet.href = "./style.css?release=0.3.0";
+stylesheet.href = "./style.css?release=0.4.0";
 await import("./app.js");

@@ -1,0 +1,155 @@
+[
+  {
+    "mode": "active",
+    "philosophy": "expansion",
+    "seconds": {
+      "corporate": 381,
+      "headquarters": 436,
+      "communications": 600,
+      "autonomy60": 713,
+      "research_lab": 878,
+      "automated_factory": 1065,
+      "residence": 1153,
+      "robotics_lab": 1249
+    },
+    "resourceRate": 37438,
+    "knowledgeRate": 1710,
+    "autonomy": 90
+  },
+  {
+    "mode": "active",
+    "philosophy": "innovation",
+    "seconds": {
+      "corporate": 381,
+      "headquarters": 436,
+      "communications": 600,
+      "autonomy60": 711,
+      "research_lab": 876,
+      "automated_factory": 1063,
+      "residence": 1162,
+      "robotics_lab": 1272
+    },
+    "resourceRate": 34155,
+    "knowledgeRate": 3373,
+    "autonomy": 90
+  },
+  {
+    "mode": "active",
+    "philosophy": "prosperity",
+    "seconds": {
+      "corporate": 381,
+      "headquarters": 436,
+      "communications": 596,
+      "autonomy60": 706,
+      "research_lab": 866,
+      "automated_factory": 1050,
+      "residence": 1148,
+      "robotics_lab": 1257
+    },
+    "resourceRate": 34538,
+    "knowledgeRate": 2499,
+    "autonomy": 90
+  },
+  {
+    "mode": "managed-idle",
+    "philosophy": "expansion",
+    "seconds": {
+      "corporate": 525,
+      "headquarters": 579,
+      "communications": 744,
+      "autonomy60": 856,
+      "research_lab": 1022,
+      "automated_factory": 1208,
+      "residence": 1296,
+      "robotics_lab": 1393
+    },
+    "resourceRate": 37438,
+    "knowledgeRate": 1710,
+    "autonomy": 90
+  },
+  {
+    "mode": "managed-idle",
+    "philosophy": "innovation",
+    "seconds": {
+      "corporate": 525,
+      "headquarters": 579,
+      "communications": 743,
+      "autonomy60": 855,
+      "research_lab": 1020,
+      "automated_factory": 1207,
+      "residence": 1306,
+      "robotics_lab": 1416
+    },
+    "resourceRate": 34155,
+    "knowledgeRate": 3373,
+    "autonomy": 90
+  },
+  {
+    "mode": "managed-idle",
+    "philosophy": "prosperity",
+    "seconds": {
+      "corporate": 525,
+      "headquarters": 579,
+      "communications": 740,
+      "autonomy60": 850,
+      "research_lab": 1010,
+      "automated_factory": 1193,
+      "residence": 1292,
+      "robotics_lab": 1400
+    },
+    "resourceRate": 34538,
+    "knowledgeRate": 2499,
+    "autonomy": 90
+  },
+  {
+    "mode": "returning-idle",
+    "philosophy": "expansion",
+    "seconds": {
+      "corporate": 1500,
+      "headquarters": 1500,
+      "communications": 2280,
+      "autonomy60": 2820,
+      "research_lab": 3540,
+      "automated_factory": 4380,
+      "robotics_lab": 4560,
+      "residence": 4920
+    },
+    "resourceRate": 26714,
+    "knowledgeRate": 1031,
+    "autonomy": 100
+  },
+  {
+    "mode": "returning-idle",
+    "philosophy": "innovation",
+    "seconds": {
+      "corporate": 1500,
+      "headquarters": 1500,
+      "communications": 2280,
+      "autonomy60": 2820,
+      "research_lab": 3540,
+      "automated_factory": 4380,
+      "robotics_lab": 4560,
+      "residence": 5040
+    },
+    "resourceRate": 22442,
+    "knowledgeRate": 1392,
+    "autonomy": 100
+  },
+  {
+    "mode": "returning-idle",
+    "philosophy": "prosperity",
+    "seconds": {
+      "corporate": 1500,
+      "headquarters": 1500,
+      "communications": 2280,
+      "autonomy60": 2760,
+      "research_lab": 3480,
+      "automated_factory": 4320,
+      "robotics_lab": 4500,
+      "residence": 4980
+    },
+    "resourceRate": 22527,
+    "knowledgeRate": 1031,
+    "autonomy": 100
+  }
+]

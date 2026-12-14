@@ -1,6 +1,6 @@
 # Commission 001 · Foundation & Architecture
 
-This release builds on the published game, including its forest/copper palette, original illustrations, iPhone support, PWA, GitHub Pages hosting and existing economy. The design team owns new creative content and major balance decisions. No new playable era or prestige economy is enabled by this commission.
+This release builds on the published game, including its forest/copper palette, original illustrations, iPhone support, PWA, GitHub Pages hosting and existing economy. The design team owns new creative content and major balance decisions. Commission 002 subsequently adds the fourth era and corporate systems; see [its report](commission-002.md). Ascension remains disabled.
 
 ## Boundaries
 
@@ -121,10 +121,11 @@ Append a policy `{ id, introduced, name, icon, description, requires?, action }`
 
 ## Save contracts and migrations
 
-Current schema: **3**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
+Current schema: **4**. Stable storage key: **`world-zero-mammal`**. Lookup order is that key, `world-zero-mammal-v2`, then `world-zero-mammal-v1`. A successful migration is subsequently saved under the stable key; original legacy entries remain untouched.
 
 - Original array-based prototype saves map to stable building/research IDs.
 - Live version 2 saves preserve balances, production, research, decisions, awards, policy settings, challenge records and timestamps.
+- Version 4 adds validated corporate departments, reserves, mandates, residence and proposal state; version 3 receives neutral defaults during migration.
 - Version 3 stores independent `events`, `challenges`, `activeChallenge` and `ascension` records.
 - `version` describes the schema. `contentVersion` describes catalogue revisions.
 - Adding buildings, challenges or policies: increase `CATALOG.revision` and set the new records' `introduced` to that revision. Normalisation fills new records with neutral defaults when loading an older supported save. The engine has a test for this path.
@@ -157,3 +158,7 @@ After changing cached files, bump `CACHE` in `sw.js`. New modules must be added 
 - New minigame types, new policy actions and new sprite artwork need their own handlers/renderers and tests; data alone cannot define arbitrary code.
 - Automated WebKit tests emulate iPhone profiles; physical iPhone Home Screen installation is a manual device check.
 - Browser storage can be cleared/evicted by the OS. Import/export provides portable backups; cloud saves remain out of scope.
+
+## Corporate extension (Commission 002)
+
+`data/corporate.js` owns department definitions, proposal cadence, investment programmes and residence tiers. `systems/organisation.js` derives active/capability autonomy and departmental efficiency; `systems/executive.js` handles proposals, residence investments and honest return reports. `corporate-ui.js` renders the management panels; `corporate-art.js` owns campus sprites. Building definitions support independent `knowledge` output and an optional ownership `limit`. Conditions support `department`, `autonomy`, `departmentCount`, and `residence`. Effects additionally support `knowledge`. Events with `routine: false` are excluded from delegated decisions. See the Commission 002 report for the current exact values and migration contract.

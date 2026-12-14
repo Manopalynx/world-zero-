@@ -62,12 +62,21 @@ export function assertCatalog(c) {
         fail("event condition");
       return;
     }
+    if (r.department) {
+      if (!["operations", "research", "commerce"].includes(r.department))
+        fail("department condition");
+      finite(r.gte, "department level");
+      return;
+    }
     if (r.owned) {
       if (!has("buildings", r.owned)) fail("building condition");
     } else if (r.challenge) {
       if (!has("challenges", r.challenge)) fail("challenge condition");
     } else if (
       ![
+        "autonomy",
+        "departmentCount",
+        "residence",
         "total",
         "money",
         "taps",
@@ -81,7 +90,7 @@ export function assertCatalog(c) {
   }
   function effects(list = []) {
     for (const e of list) {
-      if (!["production", "click", "loyalty"].includes(e.stat))
+      if (!["production", "click", "loyalty", "knowledge"].includes(e.stat))
         fail("effect stat");
       if (e.add !== undefined && !Number.isFinite(e.add))
         fail("effect addition");
@@ -109,7 +118,8 @@ export function assertCatalog(c) {
   c.buildings.forEach((b) => {
     checkBase(b);
     finite(b.cost, "building cost", true);
-    finite(b.rate, "building rate", true);
+    finite(b.rate, "building rate");
+    if (b.knowledge !== undefined) finite(b.knowledge, "knowledge rate");
     if (b.growth !== undefined) finite(b.growth, "cost growth", true);
     if (
       b.introduced !== undefined &&
@@ -200,5 +210,19 @@ export function assertCatalog(c) {
     "cap",
   ])
     finite(c.economy[key], key, true);
+  if (c.corporate) {
+    for (const p of c.corporate.proposals) {
+      rule(p.when);
+      effects(p.effects);
+      finite(p.cost, "proposal cost", true);
+      if (!c.corporate.departments.some((d) => d.id === p.department))
+        fail("proposal department");
+    }
+    if (
+      new Set(c.corporate.proposals.map((p) => p.id)).size !==
+      c.corporate.proposals.length
+    )
+      fail("proposal IDs");
+  }
   return c;
 }

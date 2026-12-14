@@ -79,4 +79,57 @@ export const RESEARCH = [
     desc: "Unlock automatic research and routine story decisions.",
     requires: "delegation",
   },
+  {
+    id: "corporate_charter",
+    name: "The organisational chart",
+    cost: 80000,
+    era: 3,
+    icon: "story",
+    desc: "Defines who delegates to whom. +5 autonomy capability; active when a policy is running.",
+    when: {
+      owned: "chalk_hq",
+      gte: 1,
+    },
+    autonomy: 5,
+  },
+  {
+    id: "departmental_workflows",
+    name: "Work about not doing work",
+    cost: 250000,
+    era: 3,
+    icon: "settings",
+    requires: "corporate_charter",
+    desc: "Reusable departmental workflows. +10 autonomy capability.",
+    when: {
+      department: "operations",
+      gte: 1,
+    },
+    autonomy: 10,
+  },
+  {
+    id: "robotic_delegation",
+    name: "Coconut-level delegation",
+    cost: 650000,
+    era: 3,
+    icon: "tool",
+    requires: "departmental_workflows",
+    desc: "+10 autonomy capability. Unlocks advanced executive opportunities.",
+    when: {
+      all: [
+        {
+          owned: "robotics_lab",
+          gte: 1,
+        },
+        {
+          department: "research",
+          gte: 2,
+        },
+        {
+          stat: "autonomy",
+          gte: 60,
+        },
+      ],
+    },
+    autonomy: 10,
+  },
 ];

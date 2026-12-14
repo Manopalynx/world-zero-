@@ -1,4 +1,4 @@
-const CACHE = "mammal-v3.0.0";
+const CACHE = "mammal-v4.0.1";
 const ASSETS = [
   "./",
   "./icon.svg",
@@ -11,12 +11,15 @@ const ASSETS = [
   "./src/bootstrap.js",
   "./src/catalog.js",
   "./src/content.js",
+  "./src/corporate-art.js",
+  "./src/corporate-ui.js",
   "./src/data/achievements.js",
   "./src/data/ascension.js",
   "./src/data/automation.js",
   "./src/data/buildings.js",
   "./src/data/challenges.js",
   "./src/data/config.js",
+  "./src/data/corporate.js",
   "./src/data/dialogue.js",
   "./src/data/economy.js",
   "./src/data/eras.js",
@@ -32,6 +35,8 @@ const ASSETS = [
   "./src/systems/automation.js",
   "./src/systems/challenges.js",
   "./src/systems/economy.js",
+  "./src/systems/executive.js",
+  "./src/systems/organisation.js",
   "./src/systems/progression.js",
   "./src/systems/research.js",
   "./src/systems/rules.js",

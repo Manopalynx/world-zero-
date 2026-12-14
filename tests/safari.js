@@ -1,3 +1,4 @@
+import { corporateFlow } from "./corporate-flow.js";
 import { webkit, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -89,6 +90,13 @@ try {
         model +
         " — touch gameplay, saves, all screens, forms, settings and icon.",
     );
+    if (!process.env.TEST_URL)
+      await corporateFlow(
+        page,
+        "http://127.0.0.1:3000",
+        "webkit-" + model.replaceAll(" ", "-"),
+      );
+    assert.deepEqual(errors, []);
     await context.close();
   }
 } finally {

@@ -17,6 +17,17 @@ import {
   cost,
   unitRate,
   rate,
+  requestAlternative,
+  knowledgeRate,
+  autonomy,
+  departmentCost,
+  canDevelop,
+  develop,
+  executiveTick,
+  resolveProposal,
+  upgradeResidence,
+  residenceCost,
+  briefing,
   power,
   gather,
   buy,
@@ -38,6 +49,13 @@ import {
   available,
   meets,
 } from "./engine.js";
+import {
+  departments,
+  executiveProposals,
+  reserves,
+  policyControl,
+  briefingView,
+} from "./corporate-ui.js";
 import { world } from "./world.js";
 import { icon } from "./icons.js";
 import { createSaveStore } from "./persistence/store.js";
@@ -139,7 +157,7 @@ function checkAwards() {
 }
 function shell() {
   $("app").innerHTML =
-    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.3</span></div></div></aside><main class="content"><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Available resources</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.3.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
+    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.4</span></div></div></aside><main class="content"><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Available resources</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.4.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
   render();
   updateSave();
 }
@@ -169,7 +187,7 @@ function render() {
 }
 function progress() {
   const d = ERAS[era(s)];
-  return `<div class="card progress-card"><div class="progress-top"><strong>${d.goal ? "Next chapter · " + ERAS[era(s) + 1].name : "The founding chapters are complete"}</strong><span id="progress-pct"></span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-bottom"><span id="progress-total"></span><span>${d.goal ? "Lifetime resources" : "Chalk Industries comes in a future release"}</span></div></div>`;
+  return `<div class="card progress-card"><div class="progress-top"><strong id="progress-title">${d.goal ? "Next chapter · " + ERAS[era(s) + 1].name : "The corporate chapters are open"}</strong><span id="progress-pct"></span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-bottom"><span id="progress-total"></span><span id="progress-note">${d.goal ? "Lifetime resources" : "Age of Intelligence comes in a future release"}</span></div></div>`;
 }
 function worldView() {
   const e = era(s);
@@ -177,20 +195,20 @@ function worldView() {
     BUILDINGS.filter((b) => s.owned[b.id])
       .map(
         (b) =>
-          `<p><strong>${b.name} ×${s.owned[b.id]}</strong><span>+${fmt(unitRate(s, b) * s.owned[b.id])} / sec</span></p>`,
+          `<p><strong>${b.name} ×${s.owned[b.id]}</strong><span>+${fmt(unitRate(s, b) * s.owned[b.id])} resources / sec${b.knowledge ? " · +" + fmt(b.knowledge * s.owned[b.id]) + " base knowledge / sec" : ""}</span></p>`,
       )
       .join("") ||
     "<p>No buildings yet. Start with a controlled fire in Build.</p>"
   }<button class="btn" data-goto="build">Open Build ${icon("arrow")}</button></div></div><div class="hq-card"><div class="eyebrow">${icon("home")} Your headquarters</div><strong>${ERAS[e].hq}</strong><p>Comfort level: improving. Ambition level: concerning.</p></div></aside></div>`;
 }
 function researchView() {
-  return `<p class="section-intro">Every 25 resources produced earns 1 research point. Curiosity is automatic. The paperwork is yours.</p><div class="tiles">${RESEARCH.map((t) => `<article class="card tech-card"><span class="icon-box">${icon(t.icon)}</span><h3>${t.name}</h3><p>${t.desc}</p><button class="btn" data-tech="${t.id}">${s.research.includes(t.id) ? icon("check") + " Researched" : `${t.cost} RP · Research`}</button><span class="form-note">${t.requires && !s.research.includes(t.requires) ? "Requires " + RESEARCH.find((r) => r.id === t.requires).name : era(s) < t.era ? "Unlocks in " + ERAS[t.era].name : ""}</span></article>`).join("")}</div>`;
+  return `<p class="section-intro">Every 25 resources earns 1 research point. Laboratories also generate knowledge independently: <strong id="knowledge-rate">${fmt(knowledgeRate(s))} / sec</strong>.</p><div class="tiles">${RESEARCH.map((t) => `<article class="card tech-card"><span class="icon-box">${icon(t.icon)}</span><h3>${t.name}</h3><p>${t.desc}</p><button class="btn" data-tech="${t.id}">${s.research.includes(t.id) ? icon("check") + " Researched" : `${t.cost} RP · Research`}</button><span class="form-note">${t.requires && !s.research.includes(t.requires) ? "Requires " + RESEARCH.find((r) => r.id === t.requires).name : era(s) < t.era ? "Unlocks in " + ERAS[t.era].name : ""}</span></article>`).join("")}</div>`;
 }
 function storyView() {
   return (
     EVENTS.map((event) => {
       const choice = event.choices.find((c) => c.id === s.events[event.id]);
-      return `<article class="card story-card"><span class="badge">${icon("story")} STORY EVENT</span><h2>${event.title}</h2><p>${event.text}</p>${!meets(s, event.unlock) || !available(s, event) ? `<p class="badge">${icon("lock")} ${event.unlockText || "Discover more to unlock this event."}</p>` : choice ? `<div class="choice-list"><div class="choice"><span><strong>${icon("check")} ${choice.name}</strong><small>${choice.result}</small><small>${choice.desc}</small></span><span class="badge">DECIDED</span></div><p class="form-note">Civilisation loyalty: ${loyalty(s)} / 100. Your path is saved with your empire.</p></div>` : `<div class="choice-list">${event.choices.map((c) => `<button class="choice" data-choice="${c.id}" data-event="${event.id}"><span><strong>${c.name}</strong><small>${c.desc}</small></span>${icon("arrow")}</button>`).join("")}</div><p class="form-note">Choose a direction for your civilisation. Decisions are permanent for this save.</p>`}</article>`;
+      return `<article class="card story-card" data-story="${event.id}"><span class="badge">${icon("story")} STORY EVENT</span><h2>${event.title}</h2><p>${event.text}</p>${!meets(s, event.unlock) || !available(s, event) ? `<p class="badge">${icon("lock")} ${event.unlockText || "Discover more to unlock this event."}</p>` : choice ? `<div class="choice-list"><div class="choice"><span><strong>${icon("check")} ${choice.name}</strong><small>${choice.result}</small><small>${choice.desc}</small></span><span class="badge">DECIDED</span></div><p class="form-note">Civilisation loyalty: ${loyalty(s)} / 100. Your path is saved with your empire.</p></div>` : `<div class="choice-list">${event.choices.map((c) => `<button class="choice" data-choice="${c.id}" data-event="${event.id}"><span><strong>${c.name}</strong><small>${c.desc}</small></span>${icon("arrow")}</button>`).join("")}</div><p class="form-note">Choose a direction for your civilisation. Decisions are permanent for this save.</p>`}</article>`;
     }).join("") +
     CHALLENGES.map(
       (def) =>
@@ -201,17 +219,19 @@ function storyView() {
 }
 function buildView() {
   const e = era(s);
-  return `<section class="card build-department"><div class="card-heading"><h2>${icon("tool")} Build your civilisation</h2><small>BUY ×1</small></div><p class="build-desc">Make yourself comfortable. Then make someone else do the work.</p><div class="buildings">${BUILDINGS.map((b) => `<button class="building ${available(s, b) ? "" : "locked"}" data-buy="${b.id}" title="${b.desc}"><span class="building-icon">${icon(available(s, b) ? b.icon : "lock")}</span><span class="building-text"><strong>${b.name}</strong><small>${b.desc}</small><small>${b.era > e ? "Era 0" + (b.era + 1) + " · " + ERAS[b.era].short : "+" + fmt(unitRate(s, b)) + " / sec · Owned " + s.owned[b.id]}</small></span><span class="building-buy">${icon("resource")}<span class="cost">${fmt(cost(s, b.id))}</span><small>${available(s, b) ? "RESOURCES" : "LOCKED"}</small></span></button>`).join("")}</div><div class="build-footer">All purchases are ethically questionable. And permanent.</div></section>`;
+  return `<section class="card build-department"><div class="card-heading"><h2>${icon("tool")} Build your civilisation</h2><small>BUY ×1</small></div><p class="build-desc">Make yourself comfortable. Then make someone else do the work.</p><div class="buildings">${BUILDINGS.map((b) => `<button class="building ${available(s, b) ? "" : "locked"}" data-buy="${b.id}" title="${b.desc}"><span class="building-icon">${icon(available(s, b) ? b.icon : "lock")}</span><span class="building-text"><strong>${b.name}</strong><small>${b.desc}</small><small>${b.era > e ? "Era 0" + (b.era + 1) + " · " + ERAS[b.era].short : "+" + fmt(unitRate(s, b)) + " resources / sec" + (b.knowledge ? " · +" + fmt(b.knowledge) + " base knowledge / sec" : "") + " · Owned " + s.owned[b.id]}</small>${!available(s, b) && b.unlockText ? `<small class="unlock-hint">${b.unlockText}</small>` : ""}</span><span class="building-buy">${icon("resource")}<span class="cost">${fmt(cost(s, b.id))}</span><small>${available(s, b) ? "RESOURCES" : "LOCKED"}</small></span></button>`).join("")}</div><div class="build-footer">All purchases are ethically questionable. And permanent.</div></section>`;
 }
 function empireView() {
   const panels = {
     automation: automationView,
+    investments: () => executiveProposals(s),
     achievements: achievementsView,
     proposals: proposalsView,
     ascension: ascensionView,
   };
   return `<div class="empire-tabs" role="group" aria-label="Empire departments">${[
-    ["automation", "Automation"],
+    ["automation", s.owned.chalk_hq ? "Departments" : "Automation"],
+    ["investments", "Executive proposals"],
     ["achievements", "Achievements"],
     ["proposals", "R&D proposals"],
     ["ascension", "Ascension"],
@@ -226,7 +246,7 @@ function ascensionView() {
   return `<article class="card story-card"><span class="badge">${icon("lock")} FUTURE CHAPTER</span><h2>Mammal Ascendant</h2><p>Prestige and ascension arrive in a future release. Your civilisation remains in this reality for now.</p></article>`;
 }
 function automationView() {
-  return `<p class="section-intro">Configure the departments that work on your behalf. Research unlocks additional policies.</p><div class="card">${POLICIES.map((p) => `<div class="toggle-row">${icon(p.icon)}<div class="toggle-text"><strong>${p.name}</strong><p>${p.description}</p></div><button class="toggle" role="switch" aria-label="${p.name}" aria-checked="${s.policies[p.id]}" data-policy="${p.id}" ${policyUnlocked(s, p.id) ? "" : "disabled"}></button></div>`).join("")}<div class="policy-select"><label for="priority">Construction & civilisation policy</label><select id="priority">${PRIORITIES.map((p) => `<option value="${p.id}" ${s.priority === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div></div><p class="form-note">${Object.values(s.policies).filter(Boolean).length} automation policies enabled. Passive production is always collected, including up to 8 hours away. Automatic spending runs while the game is open. Existing decisions stay in force.</p>`;
+  return `${s.owned.chalk_hq ? departments(s) : `<p class="section-intro">Your existing policies remain available. Establish Chalk Industries Headquarters in the Corporate Era to create departments.</p><div class="card">${POLICIES.map((p) => policyControl(s, p)).join("")}</div>${reserves(s)}`}<div class="card budget-card"><div class="policy-select"><label for="priority">Construction & civilisation policy</label><select id="priority">${PRIORITIES.map((p) => `<option value="${p.id}" ${s.priority === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div></div><p class="form-note">Automation spends only while open. The eight-hour offline production cap remains in force. Founding decisions and executive investments always require your authority.</p>`;
 }
 function achievementsView() {
   return `<p class="section-intro">${s.awards.length} of ${ACHIEVEMENTS.length} achievements earned. No bonuses. Just the quiet satisfaction of an increasingly alarming résumé.</p><div class="tiles">${ACHIEVEMENTS.map((a) => `<article class="card achievement ${s.awards.includes(a.id) ? "" : "unearned"}"><span class="medal">${icon(s.awards.includes(a.id) ? "award" : "lock")}</span><div><h3>${a.name}</h3><p>${a.desc}</p><span class="form-note">${s.awards.includes(a.id) ? "EARNED" : "YET TO BE DISCOVERED"}</span></div></article>`).join("")}</div>`;
@@ -238,6 +258,32 @@ function update() {
   $("money").textContent = fmt(s.money);
   $("rate").textContent = fmt(rate(s));
   $("science").textContent = fmt(s.science);
+  const autoState = autonomy(s);
+  $("autonomy-strip").hidden = !autoState.visible;
+  $("autonomy-strip").innerHTML = autoState.visible
+    ? `<div class="autonomy-strip"><strong>${autoState.active}% <span>Autonomy</span></strong><span>${autoState.capable}% capability unlocked · ${fmt(knowledgeRate(s))} independent knowledge / sec</span><button class="text-btn" data-goto="automation">Manage delegation ${icon("arrow")}</button></div>`
+    : "";
+  if ($("knowledge-rate"))
+    $("knowledge-rate").textContent = fmt(knowledgeRate(s)) + " / sec";
+  document
+    .querySelectorAll("[data-develop]")
+    .forEach((b) => (b.disabled = !canDevelop(s, b.dataset.develop)));
+  document
+    .querySelectorAll('[data-invest][data-decision="approve"]')
+    .forEach((b) => {
+      const p = CATALOG.corporate.proposals.find(
+        (p) => p.id === b.dataset.invest,
+      );
+      b.disabled = s.money < p.cost;
+    });
+  const residenceButton = document.querySelector(
+    '[data-corporate="residence"]',
+  );
+  if (residenceButton)
+    residenceButton.disabled =
+      autoState.active <
+        (CATALOG.corporate.residence[s.corporate.residence]?.autonomy ||
+          Infinity) || s.money < residenceCost(s);
   $("story-dot").hidden = pendingEvents(s).length === 0;
   if ($("tap-power"))
     $("tap-power").textContent = "+" + fmt(power(s)) + " per click";
@@ -251,7 +297,7 @@ function update() {
     b.disabled =
       !available(s, item) ||
       s.money < cost(s, item.id) ||
-      s.owned[item.id] >= 10000;
+      s.owned[item.id] >= (item.limit ?? 10000);
   }
   for (const b of document.querySelectorAll("[data-tech]"))
     b.disabled = !canResearch(
@@ -265,6 +311,38 @@ function update() {
     $("progress-pct").textContent = Math.floor(pct) + "%";
     $("progress-total").textContent =
       fmt(s.total) + (d.goal ? " / " + fmt(d.goal) : " lifetime resources");
+  }
+  if ($("progress-fill") && era(s) === 3) {
+    const count = Object.values(s.corporate.departments).filter(
+        (d) => d.level > 0,
+      ).length,
+      a = autonomy(s).active;
+    const milestone = !s.owned.chalk_hq
+      ? {
+          title: "Found Chalk Industries · build Headquarters",
+          pct: 0,
+          label: "Headquarters not yet built",
+        }
+      : count < 3
+        ? {
+            title: "Establish your corporate departments",
+            pct: (count / 3) * 100,
+            label: count + " / 3 departments established",
+          }
+        : {
+            title:
+              a >= 90
+                ? "Corporate autonomy milestone achieved"
+                : "Develop organisational independence",
+            pct: Math.min(100, (a / 90) * 100),
+            label: a + "% active autonomy · 90% milestone",
+          };
+    $("progress-title").textContent = milestone.title;
+    $("progress-fill").style.width = milestone.pct + "%";
+    $("progress-pct").textContent = Math.floor(milestone.pct) + "%";
+    $("progress-total").textContent = milestone.label;
+    $("progress-note").textContent =
+      "Later civilisation eras remain undiscovered";
   }
   if ($("frenzy-banner")) {
     const active = s.activeChallenge;
@@ -293,7 +371,15 @@ function update() {
   });
 }
 function go(id) {
-  if (["automation", "achievements", "proposals", "ascension"].includes(id)) {
+  if (
+    [
+      "automation",
+      "investments",
+      "achievements",
+      "proposals",
+      "ascension",
+    ].includes(id)
+  ) {
     empirePanel = id;
     id = "empire";
   }
@@ -342,7 +428,7 @@ function help() {
   if ($("dialog").open) $("dialog").close();
   openDialog(
     "A guide to doing less",
-    `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">This release includes three eras. Corporate, cosmic and prestige chapters are planned for later releases.</p>`,
+    `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">This release includes four eras, including Chalk Industries. Intelligence, cosmic and prestige chapters remain planned.</p>`,
   );
 }
 let pendingImport = null;
@@ -363,6 +449,48 @@ document.addEventListener("click", (event) => {
     return;
   }
   let changed = false;
+  if (
+    b.dataset.alternative &&
+    requestAlternative(s, b.dataset.from, b.dataset.alternative)
+  ) {
+    changed = true;
+    render();
+  }
+  if (b.dataset.develop && develop(s, b.dataset.develop)) {
+    changed = true;
+    render();
+  }
+  if (b.dataset.pause) {
+    const d = s.corporate.departments[b.dataset.pause];
+    d.active = !d.active;
+    changed = true;
+    render();
+  }
+  if (
+    b.dataset.invest &&
+    resolveProposal(s, b.dataset.invest, b.dataset.decision)
+  ) {
+    changed = true;
+    render();
+  }
+  if (b.dataset.corporate === "residence" && upgradeResidence(s)) {
+    changed = true;
+    render();
+  }
+  if (b.dataset.corporate === "save-reserves") {
+    const reserve = Number($("resource-reserve").value),
+      science = Number($("science-reserve").value);
+    if (
+      [reserve, science].every(
+        (n) => Number.isFinite(n) && n >= 0 && n <= CATALOG.economy.cap,
+      )
+    ) {
+      s.corporate.reserve = reserve;
+      s.corporate.scienceReserve = science;
+      changed = true;
+      toast("Executive reserves saved.");
+    } else toast("Enter finite, non-negative reserves.");
+  }
   const oldEra = era(s);
   if (b.id === "gather") {
     const n = gather(s);
@@ -451,6 +579,14 @@ document.addEventListener("click", (event) => {
   }
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "build-target") {
+    s.corporate.buildTarget = event.target.value;
+    save();
+  }
+  if (event.target.id === "research-priority") {
+    s.corporate.researchPriority = event.target.value;
+    save();
+  }
   if (event.target.id === "priority") {
     s.priority = event.target.value;
     save();
@@ -486,15 +622,25 @@ document.addEventListener("submit", (event) => {
   url.searchParams.set("title", `[${type}] ${title}`);
   url.searchParams.set(
     "body",
-    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.3.0`,
+    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.4.0`,
   );
   window.open(url.href, "_blank", "noopener");
 });
 let observedEra = era(s),
   storyUnlocked = pendingEvents(s).length > 0;
 setInterval(() => {
+  if (document.hidden) return;
   const now = Date.now();
-  tick(s, (now - lastTick) / 1000);
+  const elapsedSeconds = (now - lastTick) / 1000;
+  tick(s, elapsedSeconds);
+  const beforeProposals = JSON.stringify(s.corporate.proposals);
+  executiveTick(s, Math.min(1, Math.max(0, elapsedSeconds)));
+  if (
+    beforeProposals !== JSON.stringify(s.corporate.proposals) &&
+    view === "empire" &&
+    empirePanel === "investments"
+  )
+    render();
   lastTick = now;
   let changed = false;
   if (now - lastAuto >= 1000) {
@@ -544,6 +690,17 @@ setInterval(() => {
   $("incidental").textContent = LINES[line];
 }, 20000);
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    const now = Date.now(),
+      report = offline(s, now);
+    lastTick = now;
+    expireChallenge(s, now);
+    if (report.seconds >= 60 && !store.blocked)
+      openDialog("Your executive briefing", briefingView(briefing(s, report)));
+    update();
+    save();
+    return;
+  }
   if (document.hidden) {
     const now = Date.now();
     tick(s, (now - lastTick) / 1000);
@@ -554,14 +711,8 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", save);
 shell();
 if (initialMessage) toast(initialMessage);
-if (away.reward >= 1)
-  toast(
-    "While you were bathing · +" +
-      fmt(away.reward) +
-      " resources (" +
-      Math.floor(away.seconds / 60) +
-      " minutes away).",
-  );
+if (away.seconds >= 60 && !loaded.blocked)
+  openDialog("Your executive briefing", briefingView(briefing(s, away)));
 
 function replaceSave() {
   try {

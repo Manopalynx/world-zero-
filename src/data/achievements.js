@@ -87,4 +87,68 @@ export const ACHIEVEMENTS = [
       gte: 50,
     },
   },
+  {
+    id: "executive",
+    name: "Executive Material",
+    desc: "Establish your first department.",
+    when: {
+      stat: "departmentCount",
+      gte: 1,
+    },
+  },
+  {
+    id: "management",
+    name: "Management Manages Management",
+    desc: "Develop all three departments to level 2.",
+    when: {
+      all: [
+        {
+          department: "operations",
+          gte: 2,
+        },
+        {
+          department: "research",
+          gte: 2,
+        },
+        {
+          department: "commerce",
+          gte: 2,
+        },
+      ],
+    },
+  },
+  {
+    id: "residence",
+    name: "Essential Executive Infrastructure",
+    desc: "Upgrade the chairman’s residence.",
+    when: {
+      stat: "residence",
+      gte: 1,
+    },
+  },
+  {
+    id: "hard_work",
+    name: "Hard Work Hard",
+    desc: "Reach 60% active autonomy.",
+    when: {
+      stat: "autonomy",
+      gte: 60,
+    },
+  },
+  {
+    id: "coconut",
+    name: "Coconut Economics",
+    desc: "Reach 90% active autonomy with advanced robotic delegation.",
+    when: {
+      all: [
+        {
+          stat: "autonomy",
+          gte: 90,
+        },
+        {
+          research: "robotic_delegation",
+        },
+      ],
+    },
+  },
 ];

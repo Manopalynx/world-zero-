@@ -1,3 +1,5 @@
+import * as organisation from "./systems/organisation.js";
+import * as executive from "./systems/executive.js";
 import { CATALOG } from "./content.js";
 import { assertCatalog } from "./catalog.js";
 import * as state from "./persistence/state.js";
@@ -24,6 +26,20 @@ export function createEngine(c = CATALOG) {
     cost: (s, id) => economy.cost(s, id, c),
     unitRate: (s, b) => economy.unitRate(s, b, c),
     rate: (s) => economy.rate(s, c),
+    knowledgeRate: (s) => economy.knowledgeRate(s, c),
+    autonomy: (s) => organisation.autonomy(s, c),
+    departmentCost: (s, id) => organisation.departmentCost(s, id, c),
+    canDevelop: (s, id) => organisation.canDevelop(s, id, c),
+    develop: (s, id) => organisation.develop(s, id, c),
+    executiveTick: (s, dt) => executive.executiveTick(s, dt, c),
+    resolveProposal: (s, id, action) =>
+      executive.resolveProposal(s, id, action, c),
+    upgradeResidence: (s) => executive.upgradeResidence(s, c),
+    residenceCost: (s) => executive.residenceCost(s, c),
+    briefing: (s, away) => executive.briefing(s, away, c),
+    eligibleProposals: (s) => executive.eligibleProposals(s, c),
+    requestAlternative: (s, from, to) =>
+      executive.requestAlternative(s, from, to, c),
     power: (s) => economy.power(s, c),
     loyalty: (s) => economy.loyalty(s, c),
     earn: (s, n) => economy.earn(s, n, c),
@@ -69,6 +85,18 @@ export const {
   cost,
   unitRate,
   rate,
+  knowledgeRate,
+  autonomy,
+  departmentCost,
+  canDevelop,
+  develop,
+  executiveTick,
+  resolveProposal,
+  upgradeResidence,
+  residenceCost,
+  briefing,
+  eligibleProposals,
+  requestAlternative,
   power,
   loyalty,
   earn,

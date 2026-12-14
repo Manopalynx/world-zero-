@@ -30,15 +30,19 @@ The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, d
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
-## Commission 001 · v0.3.0
+## Commission 002 · v0.4.0
 
-This release preserves the published forest/copper interface, iPhone PWA, illustrations and existing economic values, and reorganises navigation into **World, Build, Research, Story and Empire**. Empire contains automation, achievements, proposals and future ascension.
+**Chalk Industries** is the fourth playable era, unlocked at 1 million lifetime resources. Five corporate buildings, independent laboratory knowledge, three developable departments, active/capability autonomy, spending reserves, research priorities, targeted construction, a founding philosophy, strategic investment proposals, residence upgrades and executive return briefings extend the published game.
 
-The economy, eras, research, events, challenges, achievements, automation and ascension now have independent systems and data registries. Existing content remains three playable eras, eight buildings, six discoveries, one soup decision, frenzy and ten achievements. Later creative content and major balancing remain the design team's responsibility.
+The existing five departments, forest/copper palette, iPhone PWA and earlier game progression are preserved. Save schema 4 migrates all previous releases with neutral corporate defaults. Offline production remains capped at eight hours; offline spending and decisions stay disabled. Later eras and ascension remain disabled.
 
-Version 3 saves migrate the original prototype and live version 2 progress. Unreadable/newer saves are preserved and block autosave until the player confirms recovery or a restart. Imports and exports use the same validated schema. Offline earnings stay capped at eight hours. There are no runtime dependencies or paid hosting requirements.
+**[Commission 002 report](docs/commission-002.md)** documents mechanics, costs, simulations, verification and scope boundaries. **[Architecture guide](docs/architecture.md)** explains the foundational content registries and extension points.
 
-**[Read the content authoring and architecture guide](docs/architecture.md)** for exact examples, extension boundaries, save contracts, testing and unresolved items. **[Design direction](docs/design.md)** records the longer civilisation arc. Ascension is implemented and tested behind a disabled content switch; no prestige economy or public reset action is enabled yet.
+```sh
+npm run test:corporate
+npm run test:upgrade
+npm run simulate
+```
 
 ## GitHub Pages
 
