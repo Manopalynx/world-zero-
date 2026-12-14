@@ -438,17 +438,26 @@ function poolBudget(s, p, key, needed, c) {
 function blocker(s, p, t, c) {
   if (s.ai.authority < (p.kind === "standing" ? 4 : p.kind === "task" ? 1 : 2))
     return "Authority is lower than this authorisation requires.";
-  const dept =
-    t.type === "research"
-      ? "research"
-      : c.intelligence.programmes.find((x) => x.id === p.template).department;
-  if (
-    s.corporate.departments[dept].level &&
-    !s.corporate.departments[dept].active
-  )
-    return dept === "research"
-      ? "R&D department is paused."
-      : "Operations department is paused.";
+  const sponsor = c.intelligence.programmes.find(
+    (x) => x.id === p.template,
+  ).department;
+  const departments = new Set([
+    sponsor,
+    t.type === "build"
+      ? "operations"
+      : t.type === "research"
+        ? "research"
+        : sponsor,
+  ]);
+  for (const dept of departments) {
+    if (
+      s.corporate.departments[dept].level &&
+      !s.corporate.departments[dept].active
+    )
+      return dept === "research"
+        ? "R&D department is paused."
+        : "Operations department is paused.";
+  }
   if (
     s.money + 1e-6 < s.corporate.reserve ||
     s.science + 1e-6 < s.corporate.scienceReserve

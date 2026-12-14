@@ -462,3 +462,17 @@ test("standing mandates cannot receive Executive transfers or silently expand th
   forged.ai.programmes[1].shareBudget = true;
   assert.equal(e.valid(forged), false);
 });
+test("R&D-sponsored construction still requires the Operations department to be running", () => {
+  const s = director();
+  s.research.push("biological_enhancement");
+  const p = e.aiApprove(s, "biology");
+  assert.ok(p);
+  s.corporate.departments.operations.active = false;
+  e.tick(s, 60);
+  assert.equal(s.owned.biological_institute, 0);
+  assert.match(p.blocker, /Operations department is paused/);
+  assert.equal(e.compute(s).occupied, 0);
+  s.corporate.departments.operations.active = true;
+  e.tick(s, 45);
+  assert.equal(s.owned.biological_institute, 1);
+});
