@@ -1,17 +1,24 @@
 {
   "id": "./",
-  "name": "Mammal Clicker — World Zero",
+  "name": "Mammal Clicker \u2014 World Zero",
   "short_name": "Mammal",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#141b18",
-  "theme_color": "#19231e",
+  "background_color": "#f5f4ee",
+  "theme_color": "#233c33",
+  "description": "From primordial soup to unlimited power.",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icons/mammal-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/mammal-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

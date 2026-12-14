@@ -1,3 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#19231e"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg"><title>Mammal — World Zero</title><style>
-*{box-sizing:border-box}body{margin:0;background:#141b18;color:#f3e9d5;font:15px system-ui;overscroll-behavior:none}main{max-width:600px;margin:auto;padding:16px 14px 100px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:25px;margin:0;letter-spacing:3px}small{color:#b4bca9}button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;border:1px solid #58624b;background:#27372d;border-radius:12px;padding:12px}button:disabled{opacity:.45}button:active{transform:scale(.97)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tile,.panel{background:#202c25;border:1px solid #3d4d3c;border-radius:14px;padding:12px}.tile b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.world{position:relative;border-radius:16px;overflow:hidden;background:#a7b88e;box-shadow:0 8px 24px #0004}.world svg{display:block;width:100%}.caption{background:#26382b;padding:12px}.bar{height:5px;background:#435443;border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;background:#e5bc71;height:100%;transition:width .2s}.gather{display:block;margin:16px auto;width:100%;background:radial-gradient(ellipse at top,#4e5c3c,#26342a);padding:20px;font-weight:bold}.rock{display:block;font-size:76px;filter:drop-shadow(0 7px 3px #0005);margin:0 auto 7px}.gather:active .rock{transform:scale(.88) rotate(-5deg)}nav{position:fixed;bottom:0;left:0;right:0;background:#19251fef;backdrop-filter:blur(12px);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #52604b;z-index:10}nav button{flex:1;max-width:115px;border:0;background:none;font-size:11px;padding:9px 2px}nav b{display:block;font-size:22px}nav .active{background:#394a34;color:#ffda91}.item{width:100%;display:flex;align-items:center;text-align:left;gap:12px;margin:8px 0}.item .emoji{font-size:30px;width:42px;text-align:center}.item strong{display:block}.price{margin-left:auto;color:#f6cc83;white-space:nowrap}.section{margin-top:16px}h2{font-size:19px;margin:5px 0 12px}p{line-height:1.5}#toast{position:fixed;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);width:min(90%,420px);background:#55452a;border:1px solid #ffdc91;border-radius:12px;padding:14px;text-align:center;z-index:30;display:none}.spark{position:fixed;z-index:40;pointer-events:none;width:6px;height:6px;border-radius:50%;animation:burst 1s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y));opacity:0}}textarea{width:100%;min-height:90px;background:#121b15;color:inherit;border:1px solid #53634c;border-radius:8px;padding:10px}a{color:#f3c87d}.float{position:fixed;pointer-events:none;color:#ffdc91;font-weight:900;animation:float .7s forwards;z-index:20}@keyframes float{to{transform:translateY(-65px);opacity:0}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
-</style></head><body><main><header><div><small>WORLD ZERO / CHALK INDUSTRIES</small><h1>MAMMAL</h1><small>From soup to sovereignty</small></div><button id="settings" aria-label="Settings">⚙</button></header><div class="stats"><div class="tile"><small>🍪 Resources</small><b id="money">0</b></div><div class="tile"><small>⚡ / second</small><b id="rate">0</b></div><div class="tile"><small>🧠 Research</small><b id="science">0</b></div></div><div id="screen"></div></main><nav id="nav"></nav><div id="toast" role="status"></div><input type="file" id="import" accept=".json,application/json" hidden><script type="module" src="./game.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#233c33" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mammal" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="description"
+      content="From primordial soup to unlimited power. Build a civilisation for a mammal who would rather be in the bath."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./icons/mammal-180.png"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Mammal Clicker — World Zero</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="toasts" role="status" aria-live="polite"></div>
+    <dialog id="dialog"></dialog>
+    <input
+      type="file"
+      id="import"
+      accept=".json,application/json"
+      hidden
+    /><noscript
+      >Mammal needs JavaScript to delegate his labour. Please enable it to
+      play.</noscript
+    >
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
