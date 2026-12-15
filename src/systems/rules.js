@@ -46,6 +46,13 @@ export function meets(s, rule, c) {
     aiResumed: s.ai?.stats.resumed || 0,
     aiAuthority: s.ai?.unlocked || 0,
     planetary: s.ai?.stats.planetary ? 1 : 0,
+    interstellar: s.stellar?.departed ? 1 : 0,
+    stellarSurveys: s.stellar?.stats.surveys || 0,
+    stellarInvestigations: s.stellar?.stats.investigations || 0,
+    stellarColonies: s.stellar?.stats.colonies || 0,
+    stellarDeliveries: s.stellar?.stats.deliveries || 0,
+    stellarContacts: s.stellar?.stats.contacts || 0,
+    stellarComplete: s.stellar?.stats.complete ? 1 : 0,
   };
   const value =
     rule.stat in aiStats

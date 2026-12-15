@@ -1,3 +1,4 @@
+import { SPECIALISATIONS } from "../data/interstellar.js";
 export const MAX_BUDGET = 1e15;
 export const aiDefaults = () => ({
   active: false,
@@ -43,7 +44,7 @@ export function taskLocked(s, type, id) {
     )
   );
 }
-export function validAI(a, c, num, played) {
+export function validAI(a, c, num, played, stellar) {
   const obj = (v) =>
     v &&
     typeof v === "object" &&
@@ -220,7 +221,7 @@ export function validAI(a, c, num, played) {
     for (const t of p.tasks)
       if (
         !obj(t) ||
-        !["build", "research", "integrate"].includes(t.type) ||
+        !["build", "research", "integrate", "stellar"].includes(t.type) ||
         typeof t.label !== "string" ||
         t.label.length > 200 ||
         !num(t.work) ||
@@ -232,6 +233,42 @@ export function validAI(a, c, num, played) {
         t.target < 1 ||
         (t.type === "build" && !c.buildings.some((b) => b.id === t.id)) ||
         (t.type === "research" && !c.research.some((r) => r.id === t.id)) ||
+        (t.type === "stellar" &&
+          (!obj(t.stellar) ||
+            !/^stellar_[a-z_-]+-s[0-9]+$/.test(t.id) ||
+            ![
+              "survey",
+              "investigate",
+              "colonise",
+              "develop",
+              "relay",
+              "node",
+              "route",
+              "validation",
+            ].includes(t.stellar.kind) ||
+            !/^s([0-9]|1[0-5])$/.test(t.stellar.system) ||
+            !num(t.duration) ||
+            t.duration > 28800 ||
+            (["survey", "investigate", "colonise", "route"].includes(
+              t.stellar.kind,
+            ) &&
+              (!integer(t.stellar.fleet) ||
+                !Array.isArray(stellar?.fleets) ||
+                !stellar.fleets.some(
+                  (f) => f.id === t.stellar.fleet && f.owner === "player",
+                ))) ||
+            (t.stellar.kind === "develop" &&
+              (!integer(t.stellar.target, 4) ||
+                t.stellar.target < 2 ||
+                !SPECIALISATIONS.some(
+                  (v) => v.id === t.stellar.specialisation,
+                ))) ||
+            (t.stellar.kind === "route" &&
+              (!integer(t.stellar.amount, 1000) ||
+                t.stellar.amount < 1 ||
+                !integer(t.stellar.trips, 10) ||
+                t.stellar.trips < 1 ||
+                !/^s([0-9]|1[0-5])$/.test(t.stellar.from))))) ||
         (t.type === "integrate" &&
           !["orbital_study", "planetary_validation"].includes(t.id))
       )
@@ -245,7 +282,9 @@ export function validAI(a, c, num, played) {
         typeof r.label !== "string" ||
         r.label.length > 250 ||
         !integer(r.cycle, 9) ||
-        !["build", "research", "integrate", "satisfied"].includes(r.type) ||
+        !["build", "research", "integrate", "stellar", "satisfied"].includes(
+          r.type,
+        ) ||
         typeof r.id !== "string" ||
         r.id.length > 80 ||
         !num(r.money) ||

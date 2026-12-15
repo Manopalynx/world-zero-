@@ -1,3 +1,27 @@
+import {
+  stellarView,
+  stellarOverview,
+  updateStellar,
+  missionReview,
+  discoveryView,
+  treatyView,
+  departureReview,
+  stellarBriefing,
+} from "./stellar-ui.js";
+import {
+  stellarInitialise,
+  stellarIssue,
+  stellarQuote,
+  stellarDeparture,
+  stellarReadiness,
+  stellarRequirements,
+  stellarDecide,
+  stellarDiplomacy,
+  stellarPersonal,
+  stellarRename,
+  stellarReserve,
+  stellarCancelRoute,
+} from "./engine.js";
 import { Soundscape, soundControls } from "./audio.js";
 import { PANELS } from "./systems/experience.js";
 import {
@@ -147,6 +171,7 @@ let s = loaded.state,
 const sound = new Soundscape();
 let ledgerShape = "";
 const initialMessage = loaded.message;
+stellarInitialise(s);
 const away = offline(s, Date.now());
 expireChallenge(s, Date.now());
 const nav = [
@@ -227,7 +252,7 @@ function checkAwards() {
 }
 function shell() {
   $("app").innerHTML =
-    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.7</span></div></div></aside><main class="content"><div id="persistent-resources">${resourceDock(s)}</div><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Resource wallet</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.7.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
+    `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="Mammal Clicker home"><span class="brand-symbol">${icon("head")}</span><span><b>MAMMAL</b><small>CLICKER</small></span></a><div class="nav-label">A modest little empire</div><nav aria-label="Main navigation">${nav.map(([id, i, label]) => `<button class="nav-btn" data-view="${id}">${icon(i)}<span>${label}</span>${id === "story" ? '<span class="dot dot-alert" id="story-dot" hidden></span>' : ""}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="sidebar-quote">“From primordial soup to unlimited power.”<span>ONE VERY COMFORTABLE MAMMAL</span></div><div class="side-settings"><button data-action="settings">${icon("settings")} Settings</button><span class="version">v0.8</span></div></div></aside><main class="content"><div id="persistent-resources">${resourceDock(s)}</div><header class="topbar"><div class="breadcrumb"><span>WORLD ZERO</span><span>/</span><span>Mammal Clicker</span></div><div class="topbar-right"><span class="save-status"><i class="dot"></i><span id="save-state">Progress saved locally</span></span><span class="edition">The founding era</span><button class="round-btn" data-action="settings" aria-label="Open settings">${icon("settings")}</button></div></header><div class="page">${loaded.blocked ? `<aside class="save-recovery" id="save-recovery" role="alert"><p>${initialMessage}</p><button class="btn" data-action="settings">Recover saved progress</button></aside>` : ""}<div id="page-heading"></div><section class="stats" aria-label="Civilisation resources"><div class="stat"><span class="stat-icon">${icon("resource")}</span><div><span class="stat-label">Resource wallet</span><strong class="stat-number" id="money">0</strong></div><span class="stat-note">A humble fortune</span></div><div class="stat"><span class="stat-icon">${icon("leaf")}</span><div><span class="stat-label">Passive production</span><strong class="stat-number" id="rate">0</strong><span class="stat-unit">/ sec</span></div></div><div class="stat"><span class="stat-icon">${icon("research")}</span><div><span class="stat-label">Research points</span><strong class="stat-number" id="science">0</strong><span class="stat-unit">RP</span></div></div></section><div id="autonomy-strip"></div><div id="screen"></div><footer class="footer"><span>A WORLD ZERO EXPERIMENT <span aria-hidden="true"> · </span> v0.8.0<br><a href="https://github.com/Manopalynx/world-zero-" target="_blank" rel="noopener">Made for the long game ↗</a></span><em id="incidental">${LINES[line]}</em></footer></div></main></div>`;
   render();
   updateSave();
 }
@@ -299,6 +324,26 @@ function render() {
     active = strip?.querySelector('[aria-pressed="true"]');
   if (active && strip.scrollWidth > strip.clientWidth)
     strip.scrollLeft = Math.max(0, active.offsetLeft - strip.offsetLeft - 8);
+  const map = document.querySelector(".stellar-map-scroll");
+  if (map) {
+    const selected = document.querySelector(
+      `.stellar-system[data-star-system="${s.stellar.selected}"]`,
+    );
+    if (selected) {
+      const transform = selected.transform.baseVal.consolidate().matrix;
+      const svg = map.querySelector("svg");
+      map.scrollLeft = Math.max(
+        0,
+        (transform.e / 1220) * svg.getBoundingClientRect().width -
+          map.clientWidth / 2,
+      );
+      map.scrollTop = Math.max(
+        0,
+        (transform.f / 760) * svg.getBoundingClientRect().height -
+          map.clientHeight / 2,
+      );
+    }
+  }
   if (selection && $(focused)) {
     $(focused).focus({ preventScroll: true });
     $(focused).setSelectionRange(...selection);
@@ -314,6 +359,7 @@ function worldView() {
     (era(s) >= 3
       ? `<div class="world-executive-links"><button class="btn" data-goto="dashboard">Executive dashboard ↗</button><button class="btn secondary" data-goto="residence">Visit the residence ↗</button></div>`
       : `<div class="world-executive-links"><button class="btn secondary" data-goto="residence">A little personal comfort ↗</button></div>`) +
+    stellarOverview(s) +
     aiWorld(s) +
     `<div class="world-grid"><section class="world-col" aria-label="Your living settlement"><div class="active-frenzy" id="frenzy-banner" ${!s.activeChallenge ? "hidden" : ""}><strong>${CHALLENGES.find((x) => x.id === s.activeChallenge?.id)?.name || "Challenge"}</strong><span id="frenzy-status"></span></div><div class="card world-card"><div class="world-top"><span class="world-label">${ERAS[e].world.label}</span><span class="world-weather">${icon("sun")} Pleasantly unproductive</span></div><div id="world-art">${world(s)}</div><details class="infrastructure-index"><summary>Inspect your infrastructure</summary><div>${
       BUILDINGS.filter((b) => s.owned[b.id] > 0)
@@ -357,7 +403,8 @@ function buildView() {
 }
 function empireView() {
   const panels = {
-    dashboard: () => dashboardView(s),
+    dashboard: () => dashboardView(s) + stellarOverview(s),
+    stellar: () => stellarView(s),
     residence: () => residenceView(s),
     statistics: () => statisticsView(s),
     conversations: () => conversationsView(s),
@@ -372,6 +419,9 @@ function empireView() {
   };
   return `<div class="empire-tabs" role="group" aria-label="Empire departments">${[
     ...(era(s) >= 3 ? [["dashboard", "Executive desk"]] : []),
+    ...(s.ai.stats.planetary || s.stellar.initialised
+      ? [["stellar", "Stellar administration"]]
+      : []),
     ["automation", s.owned.chalk_hq ? "Departments" : "Automation"],
     ["investments", "Executive proposals"],
     ["achievements", "Achievements"],
@@ -403,6 +453,15 @@ function proposalsView() {
   return `<form id="proposal-form" class="card proposal-form"><div class="field"><label for="proposal-type">Department</label><select id="proposal-type"><option>New building</option><option>Story event</option><option>Research & automation</option><option>General improvement</option><option>Bug report</option></select></div><div class="field"><label for="proposal-title">Give your proposal a name</label><input id="proposal-title" maxlength="100" placeholder="e.g. The interdimensional soup pipeline" required></div><div class="field"><label for="proposal-body">Convince the administration</label><textarea id="proposal-body" maxlength="6000" placeholder="What does it do? Why does the mammal need it? Is the bathtub involved?" required></textarea></div><button class="btn" type="submit">Prepare GitHub proposal ${icon("arrow")}</button><p class="form-note">Opens a prefilled GitHub Issue for you to review and submit. A GitHub account is required. Nothing is sent automatically. Accepted contributions can be credited in the game.</p></form>`;
 }
 function update() {
+  updateStellar(s);
+  const starConfirm = document.querySelector("[data-star-confirm]");
+  if (starConfirm && pendingStellar) {
+    const q = stellarQuote(s, pendingStellar);
+    starConfirm.disabled =
+      !!q.blocker ||
+      s.money - q.money < s.corporate.reserve ||
+      s.science - q.science < s.corporate.scienceReserve;
+  }
   const shape = knowledgeVisible(s) + ":" + s.ai.active;
   if (shape !== ledgerShape) {
     $("persistent-resources").innerHTML = resourceDock(s);
@@ -574,21 +633,32 @@ function update() {
   if ($("progress-note") && era(s) === 3)
     $("progress-note").textContent =
       "Intelligence requires science, readiness and your activation instruction";
-  if ($("progress-note") && era(s) === 4) {
-    const rows = planetaryRequirements(s),
+  if ($("progress-note") && era(s) >= 4) {
+    const rows = s.stellar.departed
+        ? stellarRequirements(s)
+        : planetaryRequirements(s),
       count = rows.filter(([, ok]) => ok).length;
-    $("progress-title").textContent = s.ai.stats.planetary
-      ? "Planetary Automation complete"
-      : "The Planetary Automation Project";
+    $("progress-title").textContent = s.stellar.departed
+      ? s.stellar.stats.complete
+        ? "Stellar Sovereignty complete"
+        : "The Stellar Sovereignty Project"
+      : s.ai.stats.planetary
+        ? "Planetary Automation complete"
+        : "The Planetary Automation Project";
     $("progress-fill").style.width =
-      (s.ai.stats.planetary ? 100 : (100 * count) / rows.length) + "%";
-    $("progress-pct").textContent = s.ai.stats.planetary
+      ((s.stellar.departed ? s.stellar.stats.complete : s.ai.stats.planetary)
+        ? 100
+        : (100 * count) / rows.length) + "%";
+    $("progress-pct").textContent = (
+      s.stellar.departed ? s.stellar.stats.complete : s.ai.stats.planetary
+    )
       ? "COMPLETE"
       : count + " / " + rows.length;
     $("progress-total").textContent =
       "Scientific, computational and organisational readiness";
-    $("progress-note").textContent =
-      "Interstellar Sovereignty remains a future chapter";
+    $("progress-note").textContent = s.stellar.departed
+      ? "Review the Stellar Sovereignty Project in stellar administration"
+      : "Planetary completion opens orbital research and an explicitly authorised departure";
   }
   if ($("frenzy-banner")) {
     const active = s.activeChallenge;
@@ -679,12 +749,23 @@ function help() {
   if ($("dialog").open) $("dialog").close();
   openDialog(
     "A guide to doing less",
-    `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">6. Research branches across five disciplines. Establish a laboratory and R&D department to fund timed projects, assign capacity and choose a programme focus. Only projects you fund can progress offline; the programme never starts another project for you.</p><p class="dialog-copy">7. Inspect buildings in the world, visit the chairman for personal comforts, or open Story for voluntary puzzles and your exportable civilisation chronicle.</p><p class="dialog-copy">This release includes five eras. Intelligence requires scientific and organisational readiness plus explicit activation. Approved AI programmes may execute offline, within reserved budgets and the eight-hour cap. Interstellar and ascension remain disabled.</p>`,
+    `<p class="dialog-copy">1. Gather resources. Your first controlled fire costs 15 and produces resources automatically.</p><p class="dialog-copy">2. Buy buildings to grow your settlement. At 1,500 lifetime resources, agriculture unlocks. At 25,000, industry arrives.</p><p class="dialog-copy">3. Every 25 resources produces a research point. Research a better stick first, then pursue delegation.</p><p class="dialog-copy">4. Visit Story to decide who owns the soup, or try an optional frenzy for a boost.</p><p class="dialog-copy">5. Open Empire and configure the Control Centre to automate construction. Close the game whenever you like: buildings earn up to 8 hours of offline production.</p><p class="dialog-copy">6. Research branches across five disciplines. Establish a laboratory and R&D department to fund timed projects, assign capacity and choose a programme focus. Only projects you fund can progress offline; the programme never starts another project for you.</p><p class="dialog-copy">7. Inspect buildings in the world, visit the chairman for personal comforts, or open Story for voluntary puzzles and your exportable civilisation chronicle.</p><p class="dialog-copy">This release includes six eras. Planetary Automation opens orbital science and a manually authorised first departure. Materials travel aboard real vessels; colonies develop through strategic packages. Approved journeys, programmes and bounded routes progress offline within the eight-hour cap. Multiversal Monopoly and ascension remain disabled.</p>`,
   );
 }
 let pendingImport = null,
-  pendingAIReview = null;
+  pendingAIReview = null,
+  pendingStellar = null,
+  pendingStarQuote = null,
+  pendingDeparture = null;
 document.addEventListener("click", (event) => {
+  const selected = event.target.closest("[data-star-system]");
+  if (selected) {
+    s.stellar.selected = selected.dataset.starSystem;
+    save();
+    render();
+    return;
+  }
+
   const infrastructure = event.target.closest("[data-world-building]");
   if (infrastructure) {
     inspectBuilding(infrastructure.dataset.worldBuilding);
@@ -703,6 +784,187 @@ document.addEventListener("click", (event) => {
   }
   const b = event.target.closest("button");
   if (!b || b.disabled) return;
+  if (b.dataset.starTab) {
+    if (b.hasAttribute("data-star-open")) go("stellar");
+    s.stellar.tab = b.dataset.starTab;
+    save();
+    render();
+    return;
+  }
+  if (b.dataset.starZoom) {
+    s.stellar.zoom = Math.max(
+      0.7,
+      Math.min(2, s.stellar.zoom + Number(b.dataset.starZoom)),
+    );
+    save();
+    render();
+    return;
+  }
+  if (b.dataset.starReview) {
+    const kind = b.dataset.starReview,
+      system = b.dataset.system || s.stellar.selected;
+    const type = {
+      survey: "explorer",
+      investigate: "explorer",
+      colonise: "colony",
+      route: "logistics",
+    }[kind];
+    const f = s.stellar.fleets.find(
+      (f) =>
+        f.owner === "player" &&
+        f.status === "idle" &&
+        !f.route &&
+        (!type || f.type === type),
+    );
+    pendingStellar = {
+      kind,
+      system: kind === "vessel" ? "s0" : system,
+      vessel: b.dataset.vessel || "explorer",
+      fleet: Number(b.dataset.fleet || f?.id || 0),
+      amount: 100,
+      trips: 3,
+      specialisation: s.stellar.worlds[system]?.specialisation || "industry",
+    };
+    showStellarReview();
+    return;
+  }
+  if (b.hasAttribute("data-star-confirm")) {
+    if (!pendingStellar) return;
+    const current = stellarQuote(s, pendingStellar);
+    if (starSignature(current) !== pendingStarQuote) {
+      showStellarReview(
+        "The current requirements changed. Please review this instruction again.",
+      );
+      return;
+    }
+    if (stellarIssue(s, pendingStellar)) {
+      save();
+      $("dialog").close();
+      sound.effect("build");
+      render();
+      toast("Instruction funded. Actual work will be recorded.");
+    } else
+      toast(
+        "Check reserves, local materials and the current mission requirements.",
+      );
+    return;
+  }
+  if (b.hasAttribute("data-star-departure-review")) {
+    pendingDeparture = {
+      homeName: $("stellar-home-name").value,
+      name: $("stellar-civilisation-name").value,
+      title: $("stellar-executive-title").value,
+      identity: document.querySelector('[name="stellar-identity"]:checked')
+        .value,
+    };
+    openDialog("The first departure", departureReview(s, pendingDeparture));
+    return;
+  }
+  if (b.hasAttribute("data-star-confirm-departure")) {
+    if (stellarDeparture(s, pendingDeparture)) {
+      s.stellar.tab = "map";
+      s.scientific.seenEras.push("interstellar");
+      save();
+      render();
+      sound.effect("discovery");
+      openDialog(
+        "Machine and mammal, together.",
+        `<div class="stellar-departure-image" aria-hidden="true">✦ ◇ ✧</div><h2>${escapeText(s.stellar.name)}</h2><p class="dialog-copy">${escapeText(s.ai.messages.at(-1).text)}</p><button class="btn" data-goto="stellar">Watch the first voyage</button>`,
+      );
+    } else
+      toast("Readiness or available funds changed. Your civilisation is safe.");
+    return;
+  }
+  if (b.dataset.starDiscovery) {
+    openDialog(
+      "A discovery beyond the homeworld",
+      discoveryView(s, b.dataset.starDiscovery),
+    );
+    return;
+  }
+  if (b.dataset.starDecision) {
+    if (stellarDecide(s, b.dataset.system, b.dataset.starDecision)) {
+      save();
+      $("dialog").close();
+      render();
+      sound.effect("story");
+    }
+    return;
+  }
+  if (b.dataset.starTreaty) {
+    openDialog(
+      "A diplomatic commitment",
+      treatyView(s, b.dataset.faction, b.dataset.starTreaty),
+    );
+    return;
+  }
+  if (b.dataset.starDiplomacy) {
+    if (stellarDiplomacy(s, b.dataset.faction, b.dataset.starDiplomacy)) {
+      save();
+      if ($("dialog").open) $("dialog").close();
+      render();
+    } else
+      toast(
+        "This agreement is unavailable, already recorded, or exceeds your protected funds.",
+      );
+    return;
+  }
+  if (b.dataset.starRename) {
+    const kind = b.dataset.starRename,
+      id = b.dataset.starId,
+      current =
+        kind === "fleet"
+          ? s.stellar.fleets.find((f) => f.id === Number(id))?.name
+          : kind === "world"
+            ? s.stellar.worlds[id]?.name
+            : s.stellar.systems[id]?.name;
+    openDialog(
+      "A name worth remembering",
+      `<label class="ai-field">Name<input id="stellar-rename-value" maxlength="${kind === "fleet" ? 48 : 32}" value="${escapeText(current)}"></label><button class="btn" data-star-save-name="${kind}" data-star-id="${id}">Save name</button>`,
+    );
+    return;
+  }
+  if (b.dataset.starSaveName) {
+    stellarRename(
+      s,
+      b.dataset.starSaveName,
+      b.dataset.starId,
+      $("stellar-rename-value").value,
+    );
+    save();
+    $("dialog").close();
+    render();
+    return;
+  }
+  if (b.dataset.starSaveReserve) {
+    if (
+      stellarReserve(
+        s,
+        b.dataset.starSaveReserve,
+        Number($("star-reserve-" + b.dataset.starSaveReserve).value),
+      )
+    ) {
+      save();
+      toast("Local material reserve saved.");
+      render();
+    }
+    return;
+  }
+  if (b.dataset.starCancelRoute) {
+    stellarCancelRoute(s, Number(b.dataset.starCancelRoute));
+    save();
+    render();
+    return;
+  }
+  if (b.dataset.starPersonal) {
+    if (stellarPersonal(s, b.dataset.starPersonal, b.dataset.starId)) {
+      save();
+      sound.effect("build");
+      render();
+    } else
+      toast("Check your personal vessel, destination and unprotected funds.");
+    return;
+  }
   if (b.dataset.resource) {
     openDialog(
       b.dataset.resource === "compute"
@@ -1152,6 +1414,16 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  if (event.target.dataset.starField && pendingStellar) {
+    const key = event.target.dataset.starField;
+    pendingStellar[key] = ["fleet", "amount", "trips"].includes(key)
+      ? Number(event.target.value)
+      : event.target.value;
+    if (key === "fleet") delete pendingStellar.from;
+    showStellarReview();
+    return;
+  }
+
   const t = event.target;
   if (t.dataset.buildPref) {
     s.experience.build[t.dataset.buildPref] =
@@ -1250,7 +1522,7 @@ document.addEventListener("submit", (event) => {
   url.searchParams.set("title", `[${type}] ${title}`);
   url.searchParams.set(
     "body",
-    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.7.0`,
+    `## Chalk R&D proposal\n\nDepartment: ${type}\n\n${body}\n\n---\nSubmitted from Mammal Clicker v0.8.0`,
   );
   window.open(url.href, "_blank", "noopener");
 });
@@ -1272,6 +1544,7 @@ function aiStamp() {
     ]),
   ]);
 }
+let observedStellar = s.stellar.sequence;
 let observedEra = era(s),
   storyUnlocked = pendingEvents(s).length > 0;
 setInterval(() => {
@@ -1348,6 +1621,17 @@ setInterval(() => {
       view === "research")
   )
     render();
+  if (s.stellar.sequence !== observedStellar) {
+    observedStellar = s.stellar.sequence;
+    if (
+      view === "world" ||
+      (view === "empire" &&
+        ["stellar", "dashboard", "directorate", "chronicle"].includes(
+          empirePanel,
+        ))
+    )
+      render();
+  }
   syncChronicle(s);
   maybeEraTransition();
   const newAwards = awards(s);
@@ -1380,7 +1664,8 @@ document.addEventListener("visibilitychange", () => {
     if (report.seconds >= 60 && !store.blocked)
       openDialog(
         "Your executive briefing",
-        briefingView(briefing(s, report), s.ai.name),
+        briefingView(briefing(s, report), s.ai.name) +
+          stellarBriefing(report.stellar),
       );
     render();
     save();
@@ -1404,7 +1689,7 @@ if (initialMessage) toast(initialMessage);
 if (away.seconds >= 60 && !loaded.blocked)
   openDialog(
     "Your executive briefing",
-    briefingView(briefing(s, away), s.ai.name),
+    briefingView(briefing(s, away), s.ai.name) + stellarBriefing(away.stellar),
   );
 
 function replaceSave() {
@@ -1458,6 +1743,11 @@ function downloadText(text, name, type = "text/plain") {
 function inspectBuilding(id) {
   const b = BUILDINGS.find((b) => b.id === id);
   if (!b || !s.owned[id]) return;
+  if (id.startsWith("orbital_")) {
+    s.stellar.tab = id === "orbital_yard" ? "fleets" : "colonies";
+    go("stellar");
+    return;
+  }
   if (id === "intelligence_directorate") {
     go("directorate");
     return;
@@ -1475,7 +1765,14 @@ function applyEraTheme(index) {
   const id = ERAS[index].id;
   if (document.body.dataset.era === id) return;
   document.body.dataset.era = id;
-  const colour = ["#263d2b", "#35472c", "#343d3e", "#101f26", "#0b1730"][index];
+  const colour = [
+    "#263d2b",
+    "#35472c",
+    "#343d3e",
+    "#101f26",
+    "#0b1730",
+    "#0b1022",
+  ][index];
   document.querySelector('meta[name="theme-color"]').content = colour;
 }
 function maybeEraTransition() {
@@ -1513,5 +1810,39 @@ document.addEventListener("keydown", (event) => {
   ) {
     event.preventDefault();
     event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  }
+});
+
+function starSignature(q) {
+  return JSON.stringify({
+    kind: q.kind,
+    system: q.system,
+    money: q.money,
+    science: q.science,
+    materials: q.materials,
+    seconds: q.seconds,
+    path: q.path,
+    blocker: q.blocker,
+    specialisation: q.specialisation,
+  });
+}
+function showStellarReview(message = "") {
+  const q = stellarQuote(s, pendingStellar);
+  pendingStarQuote = starSignature(q);
+  openDialog(
+    "An interstellar instruction",
+    (message ? `<p class="stellar-blocker">${escapeText(message)}</p>` : "") +
+      missionReview(s, pendingStellar),
+  );
+}
+document.addEventListener("keydown", (event) => {
+  if (
+    ["Enter", " "].includes(event.key) &&
+    event.target.matches("[data-star-system]")
+  ) {
+    event.preventDefault();
+    s.stellar.selected = event.target.dataset.starSystem;
+    save();
+    render();
   }
 });

@@ -1,3 +1,4 @@
+import { taskProgress } from "./systems/interstellar.js";
 import { CATALOG } from "./content.js";
 import {
   compute,
@@ -38,7 +39,7 @@ export function activationView(s) {
     )}<button class="btn" data-goto="directorate">Continue · Visit the Directorate</button><p class="form-note">Adviser authority is active. No spending has been authorised.</p></div>`;
 }
 function taskList(tasks) {
-  return `<ol class="ai-task-list">${tasks.map((t) => `<li><strong>${esc(t.label)}</strong><small>${t.type === "build" ? "Construction target: own " + t.target : t.type === "research" ? "Fund and complete a laboratory project" : "Commissioned integration work"} · ${duration(t.work)} coordination${t.money ? " · " + fmt(t.money) + " resources" : ""}${t.science ? " · " + fmt(t.science) + " knowledge" : ""}</small></li>`).join("")}</ol>`;
+  return `<ol class="ai-task-list">${tasks.map((t) => `<li><strong>${esc(t.label)}</strong><small>${t.type === "build" ? "Construction target: own " + t.target : t.type === "research" ? "Fund and complete a laboratory project" : t.type === "stellar" ? "Funded physical mission; completion waits for actual work" : "Commissioned integration work"} · ${duration(t.work)} coordination${t.money ? " · " + fmt(t.money) + " resources" : ""}${t.science ? " · " + fmt(t.science) + " knowledge" : ""}</small></li>`).join("")}</ol>`;
 }
 export function approvalView(s, id) {
   const p = aiPlan(s, id);
@@ -51,6 +52,7 @@ export function approvalView(s, id) {
 export function programmeProgress(s, p) {
   const task = p.tasks[p.index];
   let progress = task ? p.progress / task.work : 0;
+  if (task?.type === "stellar") progress = taskProgress(s, p, task);
   if (task?.type === "research") {
     const t = CATALOG.research.find((t) => t.id === task.id),
       funded = s.scientific.projects[task.id];

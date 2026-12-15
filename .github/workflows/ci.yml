@@ -24,8 +24,12 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: node scripts/simulate-executive.js
+      - run: node scripts/simulate-interstellar.js
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:safari
+      - run: npm run test:interstellar
+        env:
+          PLAYWRIGHT_BUNDLED: "1"
       - run: npm run test:executive
         env:
           PLAYWRIGHT_BUNDLED: "1"

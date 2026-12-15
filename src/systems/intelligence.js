@@ -1,3 +1,4 @@
+import * as stellar from "./interstellar.js";
 import { spend, add } from "./statistics.js";
 import {
   activationRequirements,
@@ -358,12 +359,14 @@ export function assess(s, c) {
   say(s, ["history", "purpose", "idle"][Math.floor(s.played / 300) % 3], c);
   return true;
 }
-const fulfilled = (s, t) =>
-  t.type === "build"
-    ? (s.owned[t.id] || 0) >= t.target
-    : t.type === "research"
-      ? s.research.includes(t.id)
-      : false;
+const fulfilled = (s, t, p) =>
+  t.type === "stellar"
+    ? stellar.taskSatisfied(s, p, t)
+    : t.type === "build"
+      ? (s.owned[t.id] || 0) >= t.target
+      : t.type === "research"
+        ? s.research.includes(t.id)
+        : false;
 function receipt(s, p, t, type, money = 0, science = 0, label = t.label) {
   p.receipts.push({
     type,
@@ -376,7 +379,9 @@ function receipt(s, p, t, type, money = 0, science = 0, label = t.label) {
   });
 }
 function nextTask(s, p, t) {
-  const funded = p.receipts.some((r) => r.id === t.id && r.type === "research");
+  const funded = p.receipts.some(
+    (r) => r.id === t.id && ["research", "stellar"].includes(r.type),
+  );
   receipt(
     s,
     p,
@@ -385,7 +390,9 @@ function nextTask(s, p, t) {
     0,
     0,
     funded
-      ? "Laboratory completed: " + t.label
+      ? (t.type === "stellar"
+          ? "Authorised objective completed: "
+          : "Laboratory completed: ") + t.label
       : "Requirement already satisfied: " + t.label + "; no duplicate purchase",
   );
   p.index++;
@@ -397,7 +404,7 @@ function remainingCost(s, p, c, key) {
     .reduce(
       (n, t) =>
         n +
-        (fulfilled(s, t)
+        (fulfilled(s, t, p)
           ? 0
           : t.type === "build"
             ? key === "money"
@@ -496,6 +503,11 @@ function blocker(s, p, t, c) {
       (def.prerequisites || []).some((id) => !s.research.includes(id)))
   )
     return "Waiting for the displayed scientific or infrastructure prerequisites.";
+  if (t.type === "stellar") {
+    const blocker = stellar.taskBlocker(s, p, t, c);
+    if (blocker) return blocker;
+    if (stellar.orderFor(s, p, t)) return "";
+  }
   if (t.type === "research" && s.scientific.projects[t.id]) return "";
   const needed = {
     money: t.type === "build" ? cost(s, t.id, c) : t.money,
@@ -509,6 +521,7 @@ function blocker(s, p, t, c) {
   return "";
 }
 function execute(s, p, t, c) {
+  if (t.type === "stellar" && stellar.orderFor(s, p, t)) return false;
   if (t.type === "research" && s.scientific.projects[t.id]) {
     p.blocker = "Waiting for the funded laboratory project to complete.";
     return false;
@@ -524,6 +537,12 @@ function execute(s, p, t, c) {
   let success = false;
   if (t.type === "build") success = buy(shadow, t.id, c, "ai");
   if (t.type === "research") success = start(shadow, t.id, c, "ai");
+  if (t.type === "stellar")
+    success = stellar.issue(shadow, t.stellar, c, {
+      origin: "ai",
+      key: stellar.taskKey(p),
+      programmeId: p.id,
+    });
   if (t.type === "integrate") {
     spend(s, "programmes", t.money);
     spend(s, "knowledge", t.science);
@@ -544,6 +563,7 @@ function execute(s, p, t, c) {
   p.remaining.science = shadow.science;
   p.spent.money += money;
   p.spent.science += science;
+  s.stellar = shadow.stellar;
   s.owned = shadow.owned;
   s.research = shadow.research;
   s.scientific = shadow.scientific;
@@ -554,13 +574,17 @@ function execute(s, p, t, c) {
     t.type,
     money,
     science,
-    (t.type === "research" ? "Authorised research: " : "Completed: ") + t.label,
+    (t.type === "research"
+      ? "Authorised research: "
+      : t.type === "stellar"
+        ? "Funded interstellar objective: "
+        : "Completed: ") + t.label,
   );
   bump(s, "delegated");
   if (t.type === "research") bump(s, "curiosity");
   if (t.id === "autonomous_residence") bump(s, "luxury", money);
   else if (t.type === "build") bump(s, "expansion");
-  if (t.type !== "research") {
+  if (t.type !== "research" && t.type !== "stellar") {
     p.index++;
     p.progress = 0;
   }
@@ -570,7 +594,7 @@ function complete(s, p, c) {
   const actual = p.receipts.some(
     (r) =>
       r.cycle === p.cycles &&
-      ["build", "research", "integrate"].includes(r.type),
+      ["build", "research", "integrate", "stellar"].includes(r.type),
   );
   p.cycles++;
   if (p.kind === "task" && actual) {
@@ -585,6 +609,7 @@ function complete(s, p, c) {
   } else if (actual) {
     if (s.statistics) add(s.statistics, "programmes", 1);
     s.ai.stats.completed = Math.min(1e9, s.ai.stats.completed + 1);
+    if (p.template.startsWith("stellar_")) s.stellar.stats.programmes++;
     record(
       s,
       "commission_complete",
@@ -639,7 +664,7 @@ export function pulse(s, c) {
     .filter((p) => !terminal(p) && p.status !== "suspended")
     .sort((a, b) => b.priority - a.priority || a.id - b.id);
   for (const p of live) {
-    while (p.index < p.tasks.length && fulfilled(s, p.tasks[p.index]))
+    while (p.index < p.tasks.length && fulfilled(s, p.tasks[p.index], p))
       nextTask(s, p, p.tasks[p.index]);
     if (p.index === p.tasks.length) {
       complete(s, p, c);

@@ -1,3 +1,6 @@
+import { meets } from "./rules.js";
+import { STELLAR_CONVERSATIONS } from "../data/interstellar.js";
+const TOPICS = [...CONVERSATIONS, ...STELLAR_CONVERSATIONS];
 import { DECOR, CONVERSATIONS } from "../data/experience.js";
 import { available } from "./progression.js";
 import { spend } from "./statistics.js";
@@ -15,6 +18,7 @@ export const PANELS = [
   "residence",
   "statistics",
   "conversations",
+  "stellar",
 ];
 export const experienceDefaults = () => ({
   build: {
@@ -64,7 +68,7 @@ export function validExperience(x, s) {
     typeof b.unlocked !== "boolean" ||
     !Array.isArray(b.collapsed) ||
     new Set(b.collapsed).size !== b.collapsed.length ||
-    b.collapsed.some((i) => !Number.isInteger(i) || i < 0 || i > 4) ||
+    b.collapsed.some((i) => !Number.isInteger(i) || i < 0 || i > 5) ||
     !PANELS.includes(x.panel) ||
     Object.entries(x.scroll).some(
       ([k, v]) =>
@@ -115,7 +119,7 @@ export function validExperience(x, s) {
   return Object.entries(x.conversations).every(
     ([id, v]) =>
       object(v) &&
-      CONVERSATIONS.some(
+      TOPICS.some(
         (t) => t.id === id && t.choices.some((c) => c[0] === v.choice),
       ) &&
       Number.isFinite(v.time) &&
@@ -198,11 +202,16 @@ export function customise(s, slot, value) {
   }
   return false;
 }
-export function converse(s, id, choice) {
-  if (!s.ai.active || s.experience.conversations[id]) return false;
-  const t = CONVERSATIONS.find((t) => t.id === id),
+export function converse(s, id, choice, c) {
+  if (
+    !s.ai.active ||
+    s.experience.conversations[id] ||
+    (STELLAR_CONVERSATIONS.some((t) => t.id === id) && !s.stellar.departed)
+  )
+    return false;
+  const t = TOPICS.find((t) => t.id === id),
     response = t?.choices.find((x) => x[0] === choice);
-  if (!response) return false;
+  if (!response || !meets(s, t.when, c)) return false;
   s.experience.conversations[id] = { choice, time: s.played };
   s.ai.messages.push(
     { speaker: "mammal", text: response[1], time: s.played },

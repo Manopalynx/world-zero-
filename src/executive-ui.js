@@ -1,6 +1,7 @@
 import { CATALOG as c } from "./content.js";
 import {
   fmt,
+  meets,
   rate,
   knowledgeRate,
   compute,
@@ -25,7 +26,11 @@ export const exact = (n) =>
     ? n.toLocaleString("en", { maximumFractionDigits: 20 })
     : "Unavailable";
 export const held = (s, key) =>
-  s.ai.programmes.reduce((n, p) => n + p.remaining[key], 0);
+  s.ai.programmes.reduce((n, p) => n + p.remaining[key], 0) +
+  (key === "money"
+    ? s.stellar.routes.reduce((n, r) => n + r.remaining, 0) +
+      s.stellar.npcs.reduce((n, r) => n + r.tradeRemaining, 0)
+    : 0);
 export const knowledgeVisible = (s) =>
   s.science > 0 || s.research.length > 0 || s.owned.research_lab > 0;
 export function resourceDock(s, dialog = false) {
@@ -80,8 +85,12 @@ export function resourceDetail(s, id) {
   const money = id === "money",
     wallet = money ? s.money : s.science,
     reserve = money ? s.corporate.reserve : s.corporate.scienceReserve,
-    heldFunds = held(s, money ? "money" : "science");
-  return `<dl class="ledger-detail"><dt>Spendable wallet</dt><dd>${exact(wallet)}</dd><dt>Protected reserve within wallet</dt><dd>${exact(Math.min(wallet, reserve))}</dd><dt>Reserve target</dt><dd>${exact(reserve)}</dd><dt>Available after reserves</dt><dd>${exact(Math.max(0, wallet - reserve))}</dd><dt>Programme budgets held separately</dt><dd>${exact(heldFunds)}</dd><dt>Wallet + held budgets</dt><dd>${exact(wallet + heldFunds)}</dd><dt>Generated per second</dt><dd>${exact(money ? r : k + r * c.economy.researchPerResource)}</dd></dl><p class="form-note">Held budgets have already left the wallet. They are never counted twice. Reserves protect automation and bulk construction; direct research and other explicit executive purchases retain your authority to use the wallet.</p><h3>${money ? "Production" : "Knowledge"} breakdown</h3><ul class="contribution-list">${!money ? `<li>Economic activity · ${exact(r * c.economy.researchPerResource)} / sec</li>` : ""}${
+    heldFunds = held(s, money ? "money" : "science"),
+    programmeFunds = s.ai.programmes.reduce(
+      (n, p) => n + p.remaining[money ? "money" : "science"],
+      0,
+    );
+  return `<dl class="ledger-detail"><dt>Spendable wallet</dt><dd>${exact(wallet)}</dd><dt>Protected reserve within wallet</dt><dd>${exact(Math.min(wallet, reserve))}</dd><dt>Reserve target</dt><dd>${exact(reserve)}</dd><dt>Available after reserves</dt><dd>${exact(Math.max(0, wallet - reserve))}</dd><dt>Programme budgets held separately</dt><dd>${exact(programmeFunds)}</dd>${money ? `<dt>Route and trade budgets held separately</dt><dd>${exact(heldFunds - programmeFunds)}</dd>` : ""}<dt>Wallet + held budgets</dt><dd>${exact(wallet + heldFunds)}</dd><dt>Generated per second</dt><dd>${exact(money ? r : k + r * c.economy.researchPerResource)}</dd></dl><p class="form-note">Held budgets have already left the wallet. They are never counted twice. Reserves protect automation and bulk construction; direct research and other explicit executive purchases retain your authority to use the wallet.</p><h3>${money ? "Production" : "Knowledge"} breakdown</h3><ul class="contribution-list">${!money ? `<li>Economic activity · ${exact(r * c.economy.researchPerResource)} / sec</li>` : ""}${
     c.buildings
       .filter((b) => s.owned[b.id] && (money ? b.rate : b.knowledge))
       .map(
@@ -89,7 +98,23 @@ export function resourceDetail(s, id) {
           `<li>${b.name} ×${s.owned[b.id]} <strong>${exact((money ? unitRate(s, b) : modified(s, c, "knowledge", b.knowledge, b.id)) * s.owned[b.id])} / sec</strong></li>`,
       )
       .join("") || "<li>No producing infrastructure yet.</li>"
-  }</ul><h3>Recorded expenditure since this update</h3><p>${
+  }</ul>${
+    s.stellar.departed
+      ? `<h3>Interstellar production</h3><p>${
+          Object.entries(s.stellar.worlds)
+            .filter(([id, w]) => id !== "s0" && w.owner === "player")
+            .map(
+              ([id, w]) =>
+                esc(w.name) +
+                " · " +
+                (w.relay
+                  ? "communications linked"
+                  : "Knowledge archived locally"),
+            )
+            .join("<br>") || "No colonial production yet."
+        }</p><button class="btn secondary" data-goto="stellar">Inspect local production & materials</button>`
+      : ""
+  }<h3>Recorded expenditure since this update</h3><p>${
     money
       ? Object.entries(s.statistics.spending)
           .filter(([key]) => key !== "knowledge")
@@ -141,7 +166,7 @@ export function constructionView(s) {
     !buildings.length
       ? '<p class="empty-executive">No matching infrastructure. Try clearing a filter; the mammal has not misplaced the civilisation.</p>'
       : p.sort === "era"
-        ? [0, 1, 2, 3, 4]
+        ? [0, 1, 2, 3, 4, 5]
             .map((i) => {
               const items = buildings.filter((b) => b.era === i);
               return items.length ? group(i, items) : "";
@@ -226,7 +251,7 @@ export function residenceScene(s) {
   const e = era(s),
     r = s.experience.residence,
     corporate = e >= 3,
-    advanced = e === 4,
+    advanced = e >= 4,
     pal = c.eras[e].world.art;
   const bath =
     r.bath === "auto"
@@ -306,6 +331,7 @@ export function conversationsView(s) {
   if (!s.ai.active)
     return '<section class="card empty-executive">Your intelligence is not yet awake.</section>';
   return `<section class="card executive-hero"><div><span class="eyebrow">${esc(s.ai.name)} · OFF THE AGENDA</span><h2>We need not accomplish anything.</h2><p>Authored conversations, remembered locally. No scores, no obligation, no subscription to a magic computer lady.</p></div>${avatar()}</section><div class="conversation-grid">${c.experience.conversations
+    .filter((t) => (t.era === undefined || era(s) >= t.era) && meets(s, t.when))
     .map((t) => {
       const memory = s.experience.conversations[t.id],
         choice = t.choices.find((x) => x[0] === memory?.choice);
@@ -322,12 +348,12 @@ export function statisticsView(s) {
     ...h.production.map((n, i) => [
       c.eras[i].short,
       n,
-      ["#8b9a68", "#c2ae58", "#af7958", "#6a9a91", "#63b9d3"][i],
+      ["#8b9a68", "#c2ae58", "#af7958", "#6a9a91", "#63b9d3", "#b6a2e9"][i],
     ]),
     ["Activities", h.other, "#ab91be"],
   ];
   const samples = [
-    { time: h.since, manual: 0, other: 0, production: [0, 0, 0, 0, 0] },
+    { time: h.since, manual: 0, other: 0, production: [0, 0, 0, 0, 0, 0] },
     ...h.samples,
     {
       time: s.played,

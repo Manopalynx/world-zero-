@@ -1,5 +1,11 @@
-const CACHE = "mammal-v7.0.0";
+const CACHE = "mammal-v8.0.0";
 const ASSETS = [
+  "./interstellar.css",
+  "./src/stellar-ui.js",
+  "./src/data/interstellar.js",
+  "./src/systems/galaxy.js",
+  "./src/systems/stellar-state.js",
+  "./src/systems/interstellar.js",
   "./executive.css",
   "./src/audio.js",
   "./src/executive-ui.js",

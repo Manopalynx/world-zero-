@@ -1,3 +1,4 @@
+import { programmePlan } from "./interstellar.js";
 import { cost, unitRate } from "./economy.js";
 import { available } from "./progression.js";
 import { eligible } from "./science.js";
@@ -158,6 +159,11 @@ export function plan(s, id, c) {
   )
     blocker = "Complete the planetary readiness checklist first.";
   if (!blocker) {
+    if (id.startsWith("stellar_")) {
+      const proposal = programmePlan(s, id, c);
+      tasks.push(...proposal.tasks);
+      blocker = proposal.blocker;
+    }
     if (id === "compute")
       add(
         !s.owned.intelligence_directorate
@@ -240,6 +246,7 @@ export function plan(s, id, c) {
     (n, t) =>
       n +
       t.work +
+      (t.type === "stellar" ? t.duration || 0 : 0) +
       (t.type === "research"
         ? c.research.find((r) => r.id === t.id).project.work
         : 0),
@@ -260,6 +267,7 @@ export function recommendations(s, c) {
   return c.intelligence.programmes
     .map((t) => plan(s, t.id, c))
     .filter((p) => {
+      if (p.id.startsWith("stellar_") && !s.stellar.departed) return false;
       const decision = s.ai.decisions[p.id];
       return (
         !decision ||
@@ -270,7 +278,19 @@ export function recommendations(s, c) {
       const score = (p) =>
         p.blocker
           ? -100
-          : (p.id === "compute" &&
+          : (s.stellar.departed
+              ? {
+                  stellar_survey: s.stellar.stats.surveys < 8 ? 6 : 2,
+                  stellar_investigate:
+                    s.stellar.stats.investigations < 3 ? 7 : 3,
+                  stellar_logistics: 8,
+                  stellar_relay: 6,
+                  stellar_develop: 4,
+                  stellar_node: 4,
+                  stellar_validation: 12,
+                }[p.id] || 0
+              : 0) +
+            (p.id === "compute" &&
             (computeState(s, c).available < 3 ||
               s.ai.programmes.some((x) => x.blocker.startsWith("Compute")))
               ? 10

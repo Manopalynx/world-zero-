@@ -249,7 +249,7 @@ test("migration recovers known facts without dates or unseen transitions, while 
   old.corporate.proposals.central_lab = { status: "approved", until: 0 };
   const r = e.decodeSave(old);
   assert.ok(r.ok);
-  assert.equal(r.state.version, 7);
+  assert.equal(r.state.version, 8);
   assert.equal(r.state.events.soup, "mine");
   assert.equal(r.state.corporate.residence, 1);
   assert.equal(r.state.corporate.proposals.central_lab.status, "approved");

@@ -1,3 +1,4 @@
+import { interstellarFlow } from "./interstellar-flow.js";
 import { executiveFlow } from "./executive-flow.js";
 import { intelligenceFlow } from "./intelligence-flow.js";
 import { discoveryFlow } from "./discovery-flow.js";
@@ -118,6 +119,13 @@ try {
         page,
         "http://127.0.0.1:3000",
         "webkit-executive-" + model.replaceAll(" ", "-"),
+      );
+    assert.deepEqual(errors, []);
+    if (!process.env.TEST_URL)
+      await interstellarFlow(
+        page,
+        "http://127.0.0.1:3000",
+        "webkit-stellar-" + model.replaceAll(" ", "-"),
       );
     assert.deepEqual(errors, []);
     await context.close();

@@ -11,6 +11,7 @@ for (const revision of [
   "40467c6",
   "741d577",
   "d3ed18b",
+  "05bc6df",
 ]) {
   const root = await mkdtemp(join(tmpdir(), "mammal-upgrade-"));
   let server, browser;
@@ -31,6 +32,7 @@ for (const revision of [
             "discovery.css",
             "intelligence.css",
             "executive.css",
+            "interstellar.css",
             "sw.js",
             "icon.svg",
             "manifest.webmanifest",
@@ -103,6 +105,7 @@ for (const revision of [
       "discovery.css",
       "intelligence.css",
       "executive.css",
+      "interstellar.css",
       "sw.js",
     ])
       await cp(file, join(root, file));
@@ -117,13 +120,13 @@ for (const revision of [
     await page.waitForFunction(
       () =>
         JSON.parse(localStorage.getItem("world-zero-mammal") || "null")
-          ?.version === 7,
+          ?.version === 8,
     );
     assert.equal(
       await page.evaluate(
         () => JSON.parse(localStorage.getItem("world-zero-mammal")).version,
       ),
-      7,
+      8,
     );
     assert.deepEqual(errors, []);
     await page.context().setOffline(true);
@@ -133,7 +136,7 @@ for (const revision of [
     console.log(
       "Published " +
         revision +
-        " → v7 upgrade passed: cached modules, migrated progress and offline reboot.",
+        " → v8 upgrade passed: cached modules, migrated progress and offline reboot.",
     );
   } finally {
     await browser?.close();

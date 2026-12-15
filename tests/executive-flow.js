@@ -82,7 +82,7 @@ export async function executiveFlow(page, url, label = "executive") {
   await page.goto(url);
   await page.locator("#gather").waitFor();
   let state = await saved();
-  assert.equal(state.version, 7);
+  assert.equal(state.version, 8);
   assert.equal(state.statistics.legacy, true);
   assert.equal(state.statistics.baseline.resources, old.total);
   assert.deepEqual(state.ai.programmes, old.ai.programmes);

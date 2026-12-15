@@ -1,6 +1,7 @@
 import { eraIndex } from "./progression.js";
 import { autonomy } from "./organisation.js";
 export function record(s, kind, subject, text, detail = "", migrated = false) {
+  if (s.chronicle.length >= 2000) return false;
   const id = `${s.ascension.count}:${kind}:${subject}`;
   if (s.chronicle.some((e) => e.id === id)) return;
   s.chronicle.push({

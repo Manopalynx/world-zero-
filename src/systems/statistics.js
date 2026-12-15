@@ -9,7 +9,7 @@ export function statisticsDefaults(s = null) {
     knowledge: 0,
     manual: 0,
     other: 0,
-    production: [0, 0, 0, 0, 0],
+    production: [0, 0, 0, 0, 0, 0],
     purchases: { manual: 0, department: 0, ai: 0 },
     research: { manual: 0, department: 0, ai: 0 },
     spending: {
@@ -19,11 +19,12 @@ export function statisticsDefaults(s = null) {
       investments: 0,
       luxury: 0,
       programmes: 0,
+      interstellar: 0,
     },
     projects: 0,
     programmes: 0,
     manualActions: 0,
-    eraSeconds: [0, 0, 0, 0, 0],
+    eraSeconds: [0, 0, 0, 0, 0, 0],
     peaks: { production: 0, knowledge: 0, autonomy: 0 },
     samples: [],
     interval: 300,
@@ -110,18 +111,19 @@ export function validStatistics(h, s) {
       "investments",
       "luxury",
       "programmes",
+      "interstellar",
     ]) ||
     !obj(h.peaks, ["production", "knowledge", "autonomy"]) ||
     h.peaks.autonomy > 100 ||
     ![h.production, h.eraSeconds].every(
-      (a) => Array.isArray(a) && a.length === 5 && a.every(num),
+      (a) => Array.isArray(a) && a.length === 6 && a.every(num),
     ) ||
     !Array.isArray(h.samples) ||
     h.samples.length > 255
   )
     return false;
   let last = h.since,
-    previous = { manual: 0, other: 0, production: [0, 0, 0, 0, 0] };
+    previous = { manual: 0, other: 0, production: [0, 0, 0, 0, 0, 0] };
   for (const p of h.samples) {
     if (
       !obj(p, ["time", "manual", "other"]) ||
@@ -132,7 +134,7 @@ export function validStatistics(h, s) {
       p.other < previous.other ||
       p.other > h.other ||
       !Array.isArray(p.production) ||
-      p.production.length !== 5 ||
+      p.production.length !== 6 ||
       p.production.some(
         (n, i) => !num(n) || n < previous.production[i] || n > h.production[i],
       )
