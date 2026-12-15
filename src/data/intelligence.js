@@ -426,7 +426,7 @@ export const PROGRAMMES = [
     description:
       "Integrate an independently sustainable planetary organisation, validate its infrastructure and complete the executive handover.",
     tradeoff:
-      "Substantial Compute and investment. Completion prepares a future chapter; Interstellar remains disabled.",
+      "Substantial Compute and investment. Completion unlocks orbital preparations; departure still needs scientific, infrastructural and executive readiness.",
   },
 ];
 export const INTELLIGENCE_EVENTS = [

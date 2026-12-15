@@ -626,7 +626,7 @@ function complete(s, p, c) {
       "planetary",
       "complete",
       "Planetary Automation Project completed",
-      "The civilisation can sustain its programmes. The chairman retains final authority. Interstellar remains a future commission.",
+      "The civilisation can sustain its programmes. The chairman retains final authority. Orbital engineering can prepare an explicitly authorised first departure.",
     );
     message(
       s,
