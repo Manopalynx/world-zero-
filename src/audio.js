@@ -78,6 +78,7 @@ export class Soundscape {
         [73, 110, 340],
         [110, 165, 470],
         [174, 261, 760],
+        [130, 195, 550],
       ],
       p = profiles[this.era] || profiles[0];
     this.tones.forEach((o, i) =>

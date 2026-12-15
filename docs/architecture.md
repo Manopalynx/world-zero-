@@ -206,3 +206,17 @@ Schema 5 gains neutral AI defaults; existing history/customisation/scientific st
 `executive-ui.js` renders the persistent ledger, exact inspectors, construction, factual dashboard, residence, conversations and statistical chart/export. `executive.css` derives colour from the existing era semantic palettes. `audio.js` owns a gesture-gated procedural Soundscape with independent volumes and background suspension. No audio or model service is required. Add every new runtime module/stylesheet to `sw.js` and bump both cache/bootstrap release versions.
 
 See [Commission 005](commission-005.md) for budget, historical coverage, testing and authorisation details. Run `npm run test:executive` and `node scripts/simulate-executive.js`; the full Safari suite includes the same executive touch flow, and cached-upgrade tests include the published schema 6 shell.
+
+## Commission 006 — physical interstellar systems
+
+`data/interstellar.js` contains projects, orbital buildings, identities, planetary environments, specialisations, vessels, civilisations, discoveries, programmes, achievements and authored dialogue/conversations. Stable IDs are registered through `content.js`. Orbital preparations are era 4; the fifth index is the new Interstellar era. Later eras stay `future`.
+
+`systems/galaxy.js` owns the version-1 seeded local region, fixed identifier pools and connected topology. Preserve that generator forever for saved regions; future sectors need independent seed/version records and an explicit destination-ID migration. `systems/stellar-state.js` provides neutral defaults and bounded validation. Schema 8 appends a sixth statistics bucket rather than recreating the existing ledger.
+
+`systems/interstellar.js` owns command quotes/atomic issue, physical fleet/cargo state, local production and reserves, colony packages, route escrows, NPC turns, discoveries, diplomacy and personal travel. Resources are global finance; materials require custody/location; unlinked scientific output is archived locally. Check requirements before mutation and record only actual completed work. Preserve reserved budget accounting, future travel rights and cargo when cancelling coordination. Never resolve narrative/diplomatic choices from simulation.
+
+Existing AI programme tasks can have `type: 'stellar'` and an explicit authored request. Approval reserves its financial budget and vessel; execution uses the existing funding/receipt path, and completion waits for a stable keyed domain order. Target satisfaction avoids duplicate purchases; standing mandates reassess the same template within their original budget. Local regional capacity is an additional constraint, not another accumulated currency.
+
+`simulation.js` segments environmental advancement at physical/research/statistical boundaries and wakes budget/material-blocked authorisations at real thresholds. Already authorised external missions can continue while their coordinator is suspended, just as already funded laboratory work can. Do not reintroduce unnecessary per-second travel simulation or silently fund another programme.
+
+`stellar-ui.js`/`interstellar.css` provide SVG cartography, an accessible list, port/fleet/diplomacy/personal/objective views and factual return briefings. The first-departure flow is a distinct manual authorisation. All runtime files and CSS belong in the versioned service-worker shell. `tests/interstellar-flow.js` runs in Chromium and WebKit; `scripts/simulate-interstellar.js` exercises representative active/idle-check-in progressions through final sovereignty.

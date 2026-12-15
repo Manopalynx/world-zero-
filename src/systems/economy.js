@@ -95,7 +95,7 @@ export function tick(s, seconds, c) {
           ),
         );
       }
-    const portions = [0, 0, 0, 0, 0];
+    const portions = [0, 0, 0, 0, 0, 0];
     for (const b of c.buildings)
       portions[b.era] += unitRate(s, b, c) * (s.owned[b.id] || 0);
     const resourceAmount = production * step,

@@ -1,3 +1,4 @@
+import { stellarDefaults, validStellar } from "../systems/stellar-state.js";
 import { experienceDefaults, validExperience } from "../systems/experience.js";
 import { statisticsDefaults, validStatistics } from "../systems/statistics.js";
 import { aiDefaults, validAI } from "../systems/intelligence-state.js";
@@ -10,13 +11,14 @@ import {
   corporateDefaults,
   DEPARTMENT_IDS,
 } from "../systems/organisation.js";
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const SAVE_KEY = "world-zero-mammal";
 export const LEGACY_KEYS = ["world-zero-mammal-v2", "world-zero-mammal-v1"];
 export function fresh(c, now = Date.now()) {
   return {
     version: SAVE_VERSION,
     contentVersion: c.revision,
+    stellar: stellarDefaults(now),
     experience: experienceDefaults(),
     statistics: statisticsDefaults(),
     ai: aiDefaults(),
@@ -322,9 +324,10 @@ export function valid(s, c) {
   )
     return false;
   return (
-    validAI(s.ai, c, num, s.played) &&
+    validAI(s.ai, c, num, s.played, s.stellar) &&
     validExperience(s.experience, s) &&
-    validStatistics(s.statistics, s)
+    validStatistics(s.statistics, s) &&
+    validStellar(s.stellar, s)
   );
 }
 export function normalise(s, c) {
@@ -332,6 +335,7 @@ export function normalise(s, c) {
   for (const key of ["money", "total", "taps", "science", "played", "priority"])
     n[key] = s[key];
   Object.assign(n.owned, s.owned);
+  n.stellar = structuredClone(s.stellar);
   n.experience = structuredClone(s.experience);
   n.statistics = structuredClone(s.statistics);
   n.ai = structuredClone(s.ai);
@@ -430,23 +434,25 @@ export function decodeSave(input, c) {
     if (old?.version > SAVE_VERSION)
       return { ok: false, error: "This save comes from a newer game version." };
     const state =
-      old?.version === 6
-        ? migrateV6(old, c)
-        : old?.version === 5
-          ? migrateV5(old, c)
-          : old?.version === 4
-            ? migrateV4(old, c)
-            : old?.version === 3
-              ? migrateV3(old, c)
-              : old?.version === SAVE_VERSION
-                ? valid(old, c)
-                  ? normalise(old, c)
-                  : null
-                : old?.version === 2
-                  ? migrateV2(old, c)
-                  : old?.version === undefined
-                    ? migrateV1(old, c)
-                    : null;
+      old?.version === 7
+        ? migrateV7(old, c)
+        : old?.version === 6
+          ? migrateV6(old, c)
+          : old?.version === 5
+            ? migrateV5(old, c)
+            : old?.version === 4
+              ? migrateV4(old, c)
+              : old?.version === 3
+                ? migrateV3(old, c)
+                : old?.version === SAVE_VERSION
+                  ? valid(old, c)
+                    ? normalise(old, c)
+                    : null
+                  : old?.version === 2
+                    ? migrateV2(old, c)
+                    : old?.version === undefined
+                      ? migrateV1(old, c)
+                      : null;
     return state
       ? {
           ok: true,
@@ -500,5 +506,28 @@ export function migrateV6(old, c) {
     experience: experienceDefaults(),
     statistics: statisticsDefaults(old),
   };
+  upgraded.statistics.production.pop();
+  upgraded.statistics.eraSeconds.pop();
+  return migrateV7(upgraded, c);
+}
+
+export function migrateV7(old, c) {
+  const upgraded = { ...old, version: 8, stellar: stellarDefaults(old.last) };
+  if (!old.statistics) return null;
+  upgraded.statistics = structuredClone(old.statistics);
+  for (const key of ["production", "eraSeconds"]) {
+    if (
+      !Array.isArray(upgraded.statistics[key]) ||
+      upgraded.statistics[key].length !== 5
+    )
+      return null;
+    upgraded.statistics[key].push(0);
+  }
+  if (!Array.isArray(upgraded.statistics.samples)) return null;
+  for (const p of upgraded.statistics.samples) {
+    if (!Array.isArray(p.production) || p.production.length !== 5) return null;
+    p.production.push(0);
+  }
+  upgraded.statistics.spending.interstellar = 0;
   return valid(upgraded, c) ? normalise(upgraded, c) : null;
 }

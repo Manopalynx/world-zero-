@@ -1,0 +1,805 @@
+body[data-era="interstellar"] {
+  --bg: #0b1022;
+  --paper: #18213b;
+  --forest: #10192c;
+  --ink: #e1e8f3;
+  --muted: #b0c2d7;
+  --line: #3e5574;
+  --orange: #c7b3ee;
+  --tint: #253858;
+  --topbar: #10192c;
+  --accent-ink: #d7c7f5;
+  --hero-bg: #192843;
+  --hero-ink: #eef2ff;
+  --hero-muted: #bdcfe5;
+  --hero-tint: #263c5a;
+  --active-nav: #38445e;
+  --input-bg: #101a31;
+  --button-bg: #b7dce4;
+  --button-ink: #13213b;
+  --world-ink: #254d4b;
+  --shadow: #0004;
+  color-scheme: dark;
+}
+.stellar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 10px 0 26px;
+}
+.stellar-title h2 {
+  font: normal 34px var(--display-font);
+  margin: 10px 0;
+}
+.stellar-title p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.stellar-orbit-mark {
+  font-size: 65px;
+  color: var(--orange);
+  padding: 0 15px;
+}
+.stellar-overview,
+.stellar-readiness,
+.stellar-economy-note,
+.stellar-yard,
+.stellar-diplomatic-intro,
+.stellar-route-builder,
+.stellar-sovereignty {
+  padding: 28px;
+  margin-bottom: 22px;
+}
+.stellar-overview h2,
+.stellar-readiness h2,
+.stellar-sovereignty h2 {
+  font: normal 30px var(--display-font);
+  margin: 12px 0;
+}
+.stellar-overview p,
+.stellar-readiness p,
+.stellar-economy-note p,
+.stellar-yard p,
+.stellar-diplomatic-intro p,
+.stellar-route-builder p,
+.stellar-sovereignty p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.stellar-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+.stellar-summary span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.stellar-summary strong {
+  display: block;
+  font-size: 25px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stellar-readiness {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+}
+.stellar-readiness .ai-avatar,
+.stellar-sovereignty .ai-avatar {
+  width: 68px;
+  height: 68px;
+}
+.stellar-checklist {
+  list-style: none;
+  padding: 0;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.stellar-checklist li {
+  display: flex;
+  gap: 12px;
+  margin: 15px 0;
+  color: var(--muted);
+}
+.stellar-checklist b {
+  font-size: 18px;
+}
+.stellar-checklist li.met {
+  color: var(--ink);
+}
+.stellar-checklist .met b {
+  color: #77b9ad;
+}
+.departure-form {
+  display: grid;
+  gap: 16px;
+}
+.departure-form > label,
+.stellar-mission-fields > label,
+.stellar-reserve-field {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.departure-form input,
+.stellar-mission-fields select,
+.stellar-mission-fields input,
+.stellar-reserve-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 15px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--input-bg);
+}
+.departure-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+.departure-form legend {
+  font-size: 12px;
+  padding: 0 5px;
+  color: var(--muted);
+}
+.stellar-identity {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 8px 0 20px;
+  cursor: pointer;
+}
+.stellar-identity input {
+  width: 18px;
+  min-height: 18px;
+  margin-top: 3px;
+  accent-color: var(--orange);
+}
+.stellar-identity strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.stellar-identity small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.stellar-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.stellar-tabs .btn {
+  min-height: 44px;
+}
+.stellar-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  align-items: start;
+}
+.stellar-map-card {
+  overflow: hidden;
+  min-width: 0;
+  background: #0d172d;
+  border-color: #3b536e;
+  color: #deebf7;
+}
+.stellar-map-heading {
+  padding: 23px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.stellar-map-heading .eyebrow {
+  color: #adbed5;
+}
+.stellar-map-heading h3 {
+  font: normal 23px var(--display-font);
+  line-height: 1.3;
+  margin: 10px 0 0;
+}
+.map-zoom {
+  display: flex;
+  gap: 6px;
+}
+.map-zoom .btn {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+  padding: 5px 12px;
+}
+.stellar-map-scroll {
+  overflow: auto;
+  max-height: 510px;
+  min-height: 330px;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  background: #091224;
+}
+.stellar-map {
+  display: block;
+  min-width: 100%;
+  height: auto;
+  max-width: none;
+}
+.stellar-map .stellar-system {
+  cursor: pointer;
+  outline: none;
+}
+.stellar-system:focus-visible .system-hit {
+  stroke: #e3c48b;
+  stroke-width: 3;
+}
+.stellar-star {
+  filter: drop-shadow(0 0 7px #ddce94);
+}
+.stellar-star.blue {
+  filter: drop-shadow(0 0 8px #7baad9);
+}
+.stellar-star.red {
+  filter: drop-shadow(0 0 7px #b57781);
+}
+.stellar-ship {
+  filter: drop-shadow(0 0 5px #a7dde2);
+  pointer-events: none;
+}
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  padding: 16px 22px;
+  font-size: 10px;
+  color: #b4c7dc;
+  border-top: 1px solid #31435e;
+}
+.stellar-map-card > .form-note {
+  padding: 0 22px;
+  color: #b4c7dc;
+}
+.stellar-list {
+  padding: 6px 22px 22px;
+}
+.stellar-list summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 13px 0;
+  font-size: 13px;
+  color: #c2d5e4;
+}
+.stellar-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.stellar-list .btn {
+  font-size: 11px;
+  min-height: 44px;
+}
+.stellar-inspection {
+  padding: 24px;
+}
+.stellar-inspection h2 {
+  font: normal 28px var(--display-font);
+  line-height: 1.2;
+  margin: 12px 0;
+}
+.stellar-inspection h3 {
+  font: normal 23px var(--display-font);
+}
+.stellar-inspection p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.stellar-inspection-actions {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.stellar-unknown {
+  text-align: center;
+  color: #8ba5c8;
+  font-size: 85px;
+  padding: 20px;
+}
+.planet-portrait {
+  height: 175px;
+  position: relative;
+  background: radial-gradient(ellipse at center, #283d59, #101a30);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.planet-portrait span {
+  display: block;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    #edf2ec88,
+    var(--planet) 35%,
+    #17223c 87%
+  );
+  box-shadow: 0 0 20px #a6dbe833;
+  position: absolute;
+  left: calc(50% - 62px);
+  top: 25px;
+}
+.planet-portrait i {
+  position: absolute;
+  width: 170px;
+  height: 45px;
+  border: 4px solid #d8dfd94d;
+  border-radius: 50%;
+  left: calc(50% - 85px);
+  top: 85px;
+  transform: rotate(-20deg);
+}
+.planet-portrait.volcanic span {
+  background: repeating-linear-gradient(35deg, #a56556, #dba26a 5%, #7a565d 8%);
+  box-shadow: inset -25px -15px 25px #111c31;
+}
+.planet-portrait.oceanic span {
+  background: radial-gradient(
+    circle at 20% 20%,
+    #c6e3d688,
+    #479aba 35%,
+    #102e56 80%
+  );
+}
+.planet-portrait.biological span {
+  background: radial-gradient(
+    circle at 30% 20%,
+    #dfc8df88,
+    #a48bbd 40%,
+    #3e405f 90%
+  );
+}
+.stellar-colony-grid,
+.stellar-fleet-grid,
+.stellar-route-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.stellar-colony {
+  overflow: hidden;
+}
+.colony-horizon {
+  height: 150px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--planet));
+}
+.colony-horizon:after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  height: 70%;
+  bottom: -35%;
+  border-radius: 50%;
+  background: var(--terrain);
+}
+.colony-moon {
+  position: absolute;
+  right: 20%;
+  top: 20px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: #e8eff1aa;
+}
+.colony-silhouette {
+  position: absolute;
+  bottom: 25px;
+  left: 15%;
+  font-size: 34px;
+  letter-spacing: -8px;
+  color: #273e50;
+  z-index: 1;
+  transform: skewY(-5deg);
+}
+.colony-body,
+.stellar-fleet,
+.stellar-route {
+  padding: 25px;
+}
+.colony-body h2 {
+  font: normal 28px var(--display-font);
+  margin: 12px 0;
+}
+.colony-body p,
+.stellar-fleet p,
+.stellar-route p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.stellar-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 22px 0;
+}
+.stellar-numbers dt {
+  color: var(--muted);
+}
+.stellar-numbers dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.stellar-reserve-field {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.stellar-reserve-field .btn {
+  justify-self: start;
+}
+.stellar-blocker {
+  border-left: 3px solid var(--orange);
+  padding: 12px 15px;
+  background: var(--tint);
+  color: var(--ink) !important;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.stellar-fleet h3,
+.stellar-route h3 {
+  font: normal 24px var(--display-font);
+  margin: 15px 0;
+}
+.stellar-section-title {
+  font: normal 27px var(--display-font);
+  margin: 30px 0 20px;
+}
+.stellar-activity {
+  list-style: none;
+  padding: 10px 25px;
+}
+.stellar-activity li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.stellar-activity small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.stellar-faction {
+  display: flex;
+  gap: 28px;
+  padding: 28px;
+  margin: 20px 0;
+  border-top: 3px solid var(--faction);
+}
+.faction-emblem {
+  width: 80px;
+  min-width: 65px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  color: var(--faction);
+  font-size: 60px;
+  border: 1px solid var(--faction);
+  border-radius: 18px;
+}
+.stellar-faction h2 {
+  font: normal 30px var(--display-font);
+  margin: 10px 0;
+}
+.stellar-faction p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.stellar-empty {
+  padding: 35px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.stellar-discovery-choices {
+  display: grid;
+  gap: 12px;
+}
+.stellar-mission-fields {
+  display: grid;
+  gap: 16px;
+}
+.stellar-mission-fields select {
+  max-width: 100%;
+}
+.stellar-departure-image {
+  background: radial-gradient(ellipse at bottom, #345079, #101a30);
+  color: #d5d5ed;
+  font-size: 70px;
+  letter-spacing: 35px;
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 8px;
+}
+.stellar-departure-image span {
+  display: inline-block;
+  color: #a7e3e4;
+  animation: departure-drift 8s ease-in-out infinite alternate;
+}
+@keyframes departure-drift {
+  to {
+    transform: translateY(-15px);
+  }
+}
+.stellar-personal {
+  overflow: hidden;
+}
+.stellar-personal-heading,
+.stellar-personal-controls {
+  padding: 28px;
+}
+.stellar-personal-heading h2 {
+  font: normal 32px var(--display-font);
+  margin: 12px 0;
+}
+.stellar-personal-heading p,
+.stellar-personal-controls p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.stellar-personal-controls > .executive-actions {
+  margin: 18px 0 30px;
+}
+.stellar-personal-window {
+  height: 180px;
+  background: radial-gradient(ellipse at 30% 120%, var(--sky), #10172c 65%);
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.personal-planet {
+  height: 200px;
+  width: 200px;
+  border-radius: 50%;
+  position: absolute;
+  right: 12%;
+  top: 50px;
+  background: radial-gradient(
+    circle at 25% 25%,
+    #fff7,
+    var(--planet) 45%,
+    #13223a 90%
+  );
+  box-shadow: 0 0 25px #b6d9e322;
+}
+.stellar-personal-window > span {
+  position: absolute;
+  left: 24px;
+  top: 23px;
+  color: #d3e4ef;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  max-width: 60%;
+  line-height: 1.7;
+}
+.stellar-personal-scene {
+  max-height: 550px;
+}
+.stellar-return {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.stellar-return p {
+  color: var(--muted);
+}
+.stellar-return ul {
+  padding-left: 20px;
+}
+@media (max-width: 1100px) {
+  .stellar-map-grid {
+    grid-template-columns: 1fr;
+  }
+  .stellar-inspection {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 25px;
+  }
+  .stellar-inspection > .eyebrow,
+  .stellar-inspection > h2,
+  .stellar-inspection > p,
+  .stellar-inspection > .stellar-inspection-actions {
+    grid-column: 1/-1;
+  }
+  .stellar-readiness {
+    grid-template-columns: 1fr;
+  }
+  .stellar-map-scroll {
+    max-height: 420px;
+  }
+}
+@media (max-width: 680px),
+  (max-width: 1000px) and (max-height: 500px) and (pointer: coarse) {
+  .stellar-title h2 {
+    font-size: 28px;
+  }
+  .stellar-title .stellar-orbit-mark {
+    font-size: 40px;
+    padding: 0;
+  }
+  .stellar-title p {
+    font-size: 13px;
+  }
+  .stellar-overview,
+  .stellar-readiness,
+  .stellar-economy-note,
+  .stellar-yard,
+  .stellar-diplomatic-intro,
+  .stellar-route-builder,
+  .stellar-sovereignty {
+    padding: 22px;
+  }
+  .stellar-overview h2,
+  .stellar-readiness h2,
+  .stellar-sovereignty h2 {
+    font-size: 26px;
+  }
+  .stellar-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .stellar-summary strong {
+    font-size: 23px;
+  }
+  .stellar-tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+  .stellar-tabs .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .stellar-map-heading {
+    padding: 19px;
+    gap: 12px;
+  }
+  .stellar-map-heading h3 {
+    font-size: 22px;
+  }
+  .map-zoom {
+    flex-direction: column;
+  }
+  .map-zoom .btn {
+    padding: 2px 10px;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .stellar-map-scroll {
+    height: 340px;
+    min-height: 280px;
+  }
+  .stellar-inspection {
+    display: block;
+    padding: 22px;
+  }
+  .stellar-inspection h2 {
+    font-size: 27px;
+  }
+  .stellar-colony-grid,
+  .stellar-fleet-grid,
+  .stellar-route-grid {
+    grid-template-columns: 1fr;
+  }
+  .stellar-faction {
+    padding: 22px;
+    gap: 20px;
+    display: block;
+  }
+  .faction-emblem {
+    font-size: 40px;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 22px;
+  }
+  .stellar-faction h2 {
+    font-size: 27px;
+  }
+  .departure-form input,
+  .stellar-mission-fields input,
+  .stellar-mission-fields select,
+  .stellar-reserve-field input {
+    font-size: 16px;
+  }
+  .stellar-personal-heading,
+  .stellar-personal-controls {
+    padding: 22px;
+  }
+  .stellar-personal-heading h2 {
+    font-size: 28px;
+  }
+  .stellar-mission-fields label {
+    line-height: 1.6;
+  }
+  .stellar-departure-image {
+    font-size: 48px;
+    letter-spacing: 16px;
+  }
+  .stellar-checklist li {
+    font-size: 12px;
+  }
+  .stellar-numbers {
+    font-size: 12px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stellar-departure-image span {
+    animation: none;
+  }
+  .stellar-star,
+  .stellar-ship {
+    filter: none;
+  }
+}
+body[data-current-panel="stellar"][data-current-screen="empire"] .page-heading,
+body[data-current-panel="stellar"][data-current-screen="empire"]
+  #autonomy-strip {
+  display: none;
+}
+.executive-ship-features {
+  display: flex;
+  justify-content: space-around;
+  gap: 14px;
+  padding: 25px;
+  background: #0e1a30;
+  border-top: 1px solid #53627b;
+  color: #77889e;
+}
+.ship-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 40px;
+  text-align: center;
+}
+.ship-feature small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ship-feature.installed {
+  color: #b8e0da;
+  text-shadow: 0 0 12px #5cb9b733;
+}

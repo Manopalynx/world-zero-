@@ -50,9 +50,9 @@ test("intelligence requires scientific and organisational achievements, never li
   assert.ok(e.valid(r));
 });
 test("content adds eight strategic buildings, fourteen projects and retains disabled later eras", () => {
-  assert.equal(e.catalog.buildings.filter((b) => b.era === 4).length, 8);
-  assert.equal(e.catalog.research.filter((t) => t.era === 4).length, 14);
-  assert.ok(e.catalog.eras.slice(5).every((x) => x.future));
+  assert.equal(e.catalog.buildings.filter((b) => b.era === 4 && b.introduced === 4).length, 8);
+  assert.equal(e.catalog.research.filter((t) => t.era === 4 && t.introduced === 4).length, 14);
+  assert.ok(e.catalog.eras.slice(6).every((x) => x.future));
   assert.equal(e.catalog.prestige.enabled, false);
   const s = director();
   s.total = 1e18;
@@ -307,7 +307,7 @@ test("v5 migration retains all existing history, customisation and policies with
     cosmetics = structuredClone(old.chairman);
   const r = e.decodeSave(old);
   assert.ok(r.ok);
-  assert.equal(r.state.version, 7);
+  assert.equal(r.state.version, 8);
   assert.equal(r.state.ai.active, false);
   assert.deepEqual(r.state.chronicle, history);
   assert.deepEqual(r.state.chairman, cosmetics);

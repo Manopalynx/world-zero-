@@ -97,6 +97,8 @@ export function world(s, c = CATALOG) {
 <path d="M800 240c-102-24-117 14-177 29s-167-9-171 36 166 40 108 82S354 414 366 480h133c-44-39 139-32 161-84s-135-69-142-91 91-8 128-27 114-8 154 3Z" fill="url(#water)"/><g stroke="#c3dfc2" fill="none" opacity=".65"><path d="m615 281 48-7m-184 39 38 10m30 56-28 12m-80 63 38-8m226-187 26 1"/></g>
 <path d="M45 480q45-93 158-115t166-46 134 26" fill="none" stroke="${stage.art?.pathShade || "#d3c69d"}" stroke-width="32"/><path d="M45 480q45-93 158-115t166-46 134 26" fill="none" stroke="${stage.art?.path || "#e1d3ab"}" stroke-width="24"/>
 <rect width="800" height="480" fill="url(#grain)"/>
+${s.owned.orbital_yard?`<g class="world-target orbital-yard" role="button" tabindex="0" data-world-building="orbital_yard" aria-label="Inspect orbital yard"><path d="M540 101q90-75 210 5" fill="none" stroke="#d1e3e8" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 8"/><g transform="translate(658 66)"><path d="m-28-7 29-13 27 14-28 14Z" fill="#cadde2"/><path d="m-28-7 28 15 28-14v13L0 22-28 7Z" fill="#557d90"/><path d="m-57-6 24-12 10 4-24 12Zm88 10 24-12 10 4-24 12Z" fill="#42617f" stroke="#a5cedc"/><circle cy="-8" r="5" fill="#b4edf0"/></g><rect x="596" y="32" width="126" height="73" fill="transparent"/></g>`:''}
+
 ${[
   [31, 267, 1],
   [75, 255, 0.8],

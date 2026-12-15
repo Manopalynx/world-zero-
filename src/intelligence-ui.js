@@ -1,3 +1,4 @@
+import { taskProgress } from "./systems/interstellar.js";
 import { CATALOG } from "./content.js";
 import {
   compute,
@@ -38,7 +39,7 @@ export function activationView(s) {
     )}<button class="btn" data-goto="directorate">Continue · Visit the Directorate</button><p class="form-note">Adviser authority is active. No spending has been authorised.</p></div>`;
 }
 function taskList(tasks) {
-  return `<ol class="ai-task-list">${tasks.map((t) => `<li><strong>${esc(t.label)}</strong><small>${t.type === "build" ? "Construction target: own " + t.target : t.type === "research" ? "Fund and complete a laboratory project" : "Commissioned integration work"} · ${duration(t.work)} coordination${t.money ? " · " + fmt(t.money) + " resources" : ""}${t.science ? " · " + fmt(t.science) + " knowledge" : ""}</small></li>`).join("")}</ol>`;
+  return `<ol class="ai-task-list">${tasks.map((t) => `<li><strong>${esc(t.label)}</strong><small>${t.type === "build" ? "Construction target: own " + t.target : t.type === "research" ? "Fund and complete a laboratory project" : t.type === "stellar" ? "Funded physical mission; completion waits for actual work" : "Commissioned integration work"} · ${duration(t.work)} coordination${t.money ? " · " + fmt(t.money) + " resources" : ""}${t.science ? " · " + fmt(t.science) + " knowledge" : ""}</small></li>`).join("")}</ol>`;
 }
 export function approvalView(s, id) {
   const p = aiPlan(s, id);
@@ -51,6 +52,7 @@ export function approvalView(s, id) {
 export function programmeProgress(s, p) {
   const task = p.tasks[p.index];
   let progress = task ? p.progress / task.work : 0;
+  if (task?.type === "stellar") progress = taskProgress(s, p, task);
   if (task?.type === "research") {
     const t = CATALOG.research.find((t) => t.id === task.id),
       funded = s.scientific.projects[task.id];
@@ -95,7 +97,7 @@ export function directorateView(s) {
     )
     .join(
       "",
-    )}</div></section><section class="card ai-planetary" id="planetary-dashboard"><span class="eyebrow">END-OF-ERA OBJECTIVE</span><h2>The Planetary Automation Project</h2><p>${s.ai.stats.planetary ? "Complete. The civilisation can sustain its programmes. The chairman retains the final word." : "A civilisation capable of sustaining and developing itself, without requiring the mammal to supervise every biscuit."}</p><div class="progress-track"><div class="progress-fill" style="width:${s.ai.stats.planetary ? 100 : (met / rows.length) * 100}%"></div></div>${checklist(rows)}<button class="btn" data-ai-review="planetary" ${aiPlan(s, "planetary").blocker ? "disabled" : ""}>Review planetary integration</button><p class="form-note">Interstellar Sovereignty and ascension remain disabled. This is a foundation for a future commission.</p></section><details class="card ai-archive"><summary>Programme archive · ${history.length} retained records</summary>${
+    )}</div></section><section class="card ai-planetary" id="planetary-dashboard"><span class="eyebrow">END-OF-ERA OBJECTIVE</span><h2>The Planetary Automation Project</h2><p>${s.ai.stats.planetary ? "Complete. The civilisation can sustain its programmes. The chairman retains the final word." : "A civilisation capable of sustaining and developing itself, without requiring the mammal to supervise every biscuit."}</p><div class="progress-track"><div class="progress-fill" style="width:${s.ai.stats.planetary ? 100 : (met / rows.length) * 100}%"></div></div>${checklist(rows)}<button class="btn" data-ai-review="planetary" ${aiPlan(s, "planetary").blocker ? "disabled" : ""}>Review planetary integration</button><p class="form-note">Planetary completion opens orbital engineering and an explicitly authorised departure. Multiversal Monopoly and ascension remain future chapters.</p></section><details class="card ai-archive"><summary>Programme archive · ${history.length} retained records</summary>${
     history
       .slice()
       .reverse()

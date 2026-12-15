@@ -1,3 +1,4 @@
+import * as stellar from "./systems/interstellar.js";
 import * as construction from "./systems/construction.js";
 import * as experience from "./systems/experience.js";
 import {
@@ -32,6 +33,21 @@ export function createEngine(c = CATALOG) {
   assertCatalog(c);
   const api = {
     catalog: c,
+    stellarChart: stellar.chart,
+    stellarInitialise: stellar.initialise,
+    stellarQuote: (s, q) => stellar.quote(s, q, c),
+    stellarIssue: (s, q, o) => stellar.issue(s, q, c, o),
+    stellarReadiness: (s) => stellar.readiness(s, c),
+    stellarDeparture: (s, o) => stellar.departure(s, o, c),
+    stellarRequirements: stellar.sovereignRequirements,
+    stellarDecide: (s, id, choice) => stellar.decideDiscovery(s, id, choice, c),
+    stellarDiplomacy: (s, id, action) => stellar.diplomacy(s, id, action, c),
+    stellarPersonal: (s, action, id) => stellar.personal(s, action, id, c),
+    stellarRename: stellar.rename,
+    stellarReserve: stellar.reserve,
+    stellarCancelRoute: stellar.cancelRoute,
+    stellarRates: stellar.rates,
+    stellarRegional: stellar.regionalCompute,
     fresh: (now) => state.fresh(c, now),
     valid: (s) => state.valid(s, c),
     decodeSave: (input) => state.decodeSave(input, c),
@@ -40,8 +56,9 @@ export function createEngine(c = CATALOG) {
     available: (s, d) => isAvailable(s, d, c),
     cost: (s, id) => economy.cost(s, id, c),
     unitRate: (s, b) => economy.unitRate(s, b, c),
-    rate: (s) => economy.rate(s, c),
-    knowledgeRate: (s) => economy.knowledgeRate(s, c),
+    rate: (s) => economy.rate(s, c) + stellar.aggregateRates(s).resources,
+    knowledgeRate: (s) =>
+      economy.knowledgeRate(s, c) + stellar.aggregateRates(s).knowledge,
     autonomy: (s) => organisation.autonomy(s, c),
     departmentCost: (s, id) => organisation.departmentCost(s, id, c),
     canDevelop: (s, id) => organisation.canDevelop(s, id, c),
@@ -63,7 +80,7 @@ export function createEngine(c = CATALOG) {
     buyMany: (s, id, quantity) => construction.buyMany(s, id, quantity, c),
     buyDecor: (s, id) => experience.buyDecor(s, id, c),
     customise: experience.customise,
-    converse: experience.converse,
+    converse: (s, id, choice) => experience.converse(s, id, choice, c),
     statisticsReport: reportStatistics,
     tick: (s, seconds) => simulation.advance(s, seconds, c),
     offline: (s, now = Date.now()) => simulation.offline(s, now, c),
@@ -198,6 +215,7 @@ export function createEngine(c = CATALOG) {
           );
           if (b.comfort) intelligence.say(s, "luxury", c);
         }
+        stellar.initialise(s);
         synchronise(s, c);
       }
       return result;
@@ -207,6 +225,21 @@ export function createEngine(c = CATALOG) {
 }
 export const engine = createEngine();
 export const {
+  stellarChart,
+  stellarInitialise,
+  stellarQuote,
+  stellarIssue,
+  stellarReadiness,
+  stellarDeparture,
+  stellarRequirements,
+  stellarDecide,
+  stellarDiplomacy,
+  stellarPersonal,
+  stellarRename,
+  stellarReserve,
+  stellarCancelRoute,
+  stellarRates,
+  stellarRegional,
   quote,
   buyMany,
   buyDecor,

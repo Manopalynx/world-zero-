@@ -168,10 +168,32 @@ export const ERAS = [
   {
     name: "Interstellar Sovereignty",
     short: "Interstellar",
-    future: true,
     id: "interstellar",
-    unlock: {
-      stat: "total",
+    unlock: { stat: "interstellar", gte: 1 },
+    title: "Mammal acquire stars.",
+    description:
+      "A stick became a civilisation. A civilisation built a vessel. The mammal and his intelligence are leaving home together.",
+    quote: "“Universe very large. Bath remain priority.”",
+    hq: "The original homeworld residence",
+    world: {
+      label: "THE HOMEWORLD · THE BEGINNING REMAINS",
+      status: "The original rock is still here.",
+      description: "interstellar homeworld",
+      sky: "#627894",
+      art: {
+        mountain: "#506d84",
+        highlight: "#a2bbcf",
+        hills: "#3d6c6a",
+        meadow: "#659487",
+        foreground: "#95b2a0",
+        riverTop: "#82c5d2",
+        riverBottom: "#3f869f",
+        tree: "#326765",
+        treeShade: "#173a4d",
+        path: "#c8d2d7",
+        pathShade: "#819ba9",
+        sky: "#627894",
+      },
     },
   },
   {

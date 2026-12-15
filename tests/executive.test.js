@@ -152,7 +152,7 @@ test("schema6 migration preserves all programme ledgers, progress, AI history, c
   const decoded = e.decodeSave(JSON.stringify(old));
   assert.ok(decoded.ok);
   const s = decoded.state;
-  assert.equal(s.version, 7);
+  assert.equal(s.version, 8);
   assert.deepEqual(s.ai, old.ai);
   assert.deepEqual(s.chairman, old.chairman);
   assert.deepEqual(s.chronicle, history);

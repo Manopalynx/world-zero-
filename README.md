@@ -30,6 +30,21 @@ The Safari/WebKit suite checks touch gameplay, saves, navigation, form sizing, d
 
 The browser suite checks the play loop, local persistence, research dependencies, a story decision, automation, frenzy rewards, export, the proposal handoff, responsive navigation down to 320px, prototype migration and offline reload. Screenshots go in `test-results/`.
 
+## Commission 006 · v0.8.0
+
+**Interstellar Sovereignty** opens through Planetary Automation, orbital science/infrastructure and a manually authorised departure. A seeded 16-system neighbourhood contains real fleet journeys, surveys, discoveries, colonies, local Fabrication Materials, physical cargo and bounded recurring routes. Eight delegated programme templates reuse existing authority, budgets, Compute and receipts; regional relays/nodes extend administration.
+
+Three developing civilisations introduce first contact, separate diplomatic conditions and explicit peaceful/scientific/trade commitments. Four founding identities, nineteen research projects, ten discoveries, optional personal spacecraft/retreats and new Mara conversations expand the civilisation while preserving its homeworld. The Stellar Sovereignty Project provides the end-of-era objective. Later eras and ascension stay disabled.
+
+[Commission report, balance, limits and verification](docs/commission-006.md)
+
+```sh
+npm run test:interstellar
+node scripts/simulate-interstellar.js
+```
+
+Schema 8 preserves v0.7 history/statistics, active programmes and paid research, adding neutral interstellar records. Offline travel and approved work share the eight-hour credited cap. No diplomatic or discovery choice is selected automatically.
+
 ## Commission 005 · v0.7.0
 
 A persistent, inspectable resource bar follows the chairman through every department. Construction gains remembered categories, search, filters, sorting and reserve-safe ×1/×10/Max purchasing. The Corporate executive desk consolidates real work, budgets, blockers and decisions; Intelligence adds Mara's briefing and direct programme controls.

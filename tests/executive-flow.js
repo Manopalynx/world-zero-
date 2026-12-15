@@ -82,7 +82,7 @@ export async function executiveFlow(page, url, label = "executive") {
   await page.goto(url);
   await page.locator("#gather").waitFor();
   let state = await saved();
-  assert.equal(state.version, 7);
+  assert.equal(state.version, 8);
   assert.equal(state.statistics.legacy, true);
   assert.equal(state.statistics.baseline.resources, old.total);
   assert.deepEqual(state.ai.programmes, old.ai.programmes);
@@ -116,7 +116,7 @@ export async function executiveFlow(page, url, label = "executive") {
   );
   await touch(page.locator('#dialog [data-action="close-dialog"]'));
   await page.evaluate(() => scrollTo(0, 0));
-  await page.locator("#construction-search").fill("data centre");
+  await page.locator("#construction-search").fill("advanced data centre");
   await page.clock.fastForward(250);
   assert.equal(await page.locator("[data-buy]").count(), 1);
   await touch(page.locator('[data-quantity="max"]'));

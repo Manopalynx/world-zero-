@@ -1,4 +1,12 @@
 import {
+  STELLAR_RESEARCH,
+  STELLAR_BUILDINGS,
+  STELLAR_PROGRAMMES,
+  STELLAR_ACHIEVEMENTS,
+  STELLAR_DIALOGUE,
+  STELLAR_CONVERSATIONS,
+} from "./data/interstellar.js";
+import {
   DECOR,
   CONVERSATIONS,
   EXPERIENCE_EVENTS,
@@ -35,10 +43,22 @@ import {
   PRESTIGE,
   WORLD,
 } from "./data/config.js";
-const BUILDINGS = [...BASE_BUILDINGS, ...INTELLIGENCE_BUILDINGS];
-const RESEARCH = [...BASE_RESEARCH, ...INTELLIGENCE_RESEARCH];
+const BUILDINGS = [
+  ...BASE_BUILDINGS,
+  ...INTELLIGENCE_BUILDINGS,
+  ...STELLAR_BUILDINGS,
+];
+const RESEARCH = [
+  ...BASE_RESEARCH,
+  ...INTELLIGENCE_RESEARCH,
+  ...STELLAR_RESEARCH,
+];
 const EVENTS = [...BASE_EVENTS, ...INTELLIGENCE_EVENTS, ...EXPERIENCE_EVENTS];
-const ACHIEVEMENTS = [...BASE_ACHIEVEMENTS, ...INTELLIGENCE_ACHIEVEMENTS];
+const ACHIEVEMENTS = [
+  ...BASE_ACHIEVEMENTS,
+  ...INTELLIGENCE_ACHIEVEMENTS,
+  ...STELLAR_ACHIEVEMENTS,
+];
 export {
   DISCIPLINES,
   COSMETICS,
@@ -59,7 +79,7 @@ export {
   WORLD,
 };
 export const CATALOG = {
-  revision: 5,
+  revision: 6,
   eras: ERAS,
   buildings: BUILDINGS,
   research: RESEARCH,
@@ -78,9 +98,12 @@ export const CATALOG = {
   intelligence: {
     purposes: PURPOSES,
     authorities: AUTHORITIES,
-    programmes: PROGRAMMES,
-    dialogue: [...AI_DIALOGUE, ...EXECUTIVE_DIALOGUE],
+    programmes: [...PROGRAMMES, ...STELLAR_PROGRAMMES],
+    dialogue: [...AI_DIALOGUE, ...EXECUTIVE_DIALOGUE, ...STELLAR_DIALOGUE],
   },
-  experience: { decor: DECOR, conversations: CONVERSATIONS },
+  experience: {
+    decor: DECOR,
+    conversations: [...CONVERSATIONS, ...STELLAR_CONVERSATIONS],
+  },
   world: WORLD,
 };
